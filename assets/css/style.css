@@ -1,4 +1,4 @@
-/* Ground Truth v7 — Z-Axis Depth Drill */
+/* Ground Truth v8 — Z-Axis Depth Drill */
 
 @font-face {
   font-family: 'Aldrich';
@@ -329,23 +329,6 @@ button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--survey); outline-offset: 3px; }
 .mono { font-family: var(--font-mono); }
 
-/* Links use four short corner marks rather than a generic full rectangle when
-   keyboard focus selects a project affordance. */
-.stratum__link:focus-visible,
-.capability__proof:focus-visible,
-.contact-card__email:focus-visible,
-.contact-card__socials a:focus-visible {
-  outline: none;
-  background-image:
-    linear-gradient(var(--reticle), var(--reticle)), linear-gradient(var(--reticle), var(--reticle)),
-    linear-gradient(var(--reticle), var(--reticle)), linear-gradient(var(--reticle), var(--reticle)),
-    linear-gradient(var(--reticle), var(--reticle)), linear-gradient(var(--reticle), var(--reticle)),
-    linear-gradient(var(--reticle), var(--reticle)), linear-gradient(var(--reticle), var(--reticle));
-  background-size: 11px 1px, 1px 11px, 11px 1px, 1px 11px, 11px 1px, 1px 11px, 11px 1px, 1px 11px;
-  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
-  background-repeat: no-repeat;
-}
-
 .skip-link {
   position: absolute; left: -9999px; top: 0; z-index: 9999;
   padding: 0.65rem 1rem; background: var(--ink); color: var(--dark-ink);
@@ -357,86 +340,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .print-masthead { display: none; }
 .skip-link:focus { left: 1rem; top: 0.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-
-/* ═══════════════════════════════════════════════════════════ */
-/* LOADING SCREEN                                             */
-/* ═══════════════════════════════════════════════════════════ */
-
-.loader {
-  position: fixed; inset: 0;
-  z-index: 9999;
-  background: var(--paper);
-  display: flex; align-items: center; justify-content: center;
-  flex-direction: column;
-  gap: 0;
-  pointer-events: all;
-  transition: opacity 0.4s ease;
-}
-
-.loader.is-done {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.loader__inner {
-  display: flex; flex-direction: column; align-items: center;
-  gap: 1.2rem;
-}
-
-.loader__logo {
-  position: relative;
-  animation: loader-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes loader-pulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px var(--survey-glow)); }
-  50% { transform: scale(1.06); filter: drop-shadow(0 0 18px var(--survey-glow)); }
-}
-
-.loader__hex--outer { stroke-dasharray: 220; stroke-dashoffset: 220; animation: loader-draw 0.6s ease forwards; }
-.loader__hex--mid   { stroke-dasharray: 180; stroke-dashoffset: 180; animation: loader-draw 0.6s 0.1s ease forwards; }
-.loader__hex--inner { stroke-dasharray: 140; stroke-dashoffset: 140; animation: loader-draw 0.6s 0.2s ease forwards; }
-.loader__core { transform: scale(0.92); transform-origin: center; animation: loader-core 0.3s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; opacity: 0; }
-
-@keyframes loader-draw { to { stroke-dashoffset: 0; } }
-@keyframes loader-core { to { transform: scale(1); opacity: 1; } }
-
-.loader__text {
-  text-align: center;
-  display: flex; flex-direction: column; gap: 0.35rem;
-}
-.loader__name {
-  font-size: 0.75rem; letter-spacing: 0.22em; color: var(--ink);
-  font-weight: 600;
-}
-.loader__status {
-  font-size: 0.55rem; letter-spacing: 0.14em; color: var(--survey-text);
-  min-height: 1em;
-}
-.loader__depth {
-  /* --ink-faint measured 2.2:1 against the paper here (needs 4.5:1 at 8.8px)
-     — the one genuine contrast failure in the loader. --ink-soft is 6.08:1
-     and is already the site's secondary-text token, so this needs no new
-     value. .loader__name (13.7:1) and .loader__status (7.53:1) were both
-     fine; axe flagged all three only because it could not resolve what was
-     behind the overlay. */
-  font-size: 0.55rem; letter-spacing: 0.1em; color: var(--ink-soft);
-}
-
-.loader__bar {
-  width: 180px; height: 2px;
-  background: var(--ink-08);
-  border-radius: 999px; overflow: hidden;
-}
-.loader__bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--survey), var(--validated));
-  border-radius: 999px;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.05s linear;
-}
 
 /* ═══════════════════════════════════════════════════════════ */
 /* ATMOSPHERIC LAYERS                                         */
@@ -539,18 +442,6 @@ body { scrollbar-width: thin; scrollbar-color: rgba(26, 43, 60, 0.12) transparen
   display: none; align-items: flex-start; gap: 0.5rem;
   height: 60vh; max-height: 440px;
 }
-
-/* The gauge is drill instrumentation — its fill/marker/labels are only
-   ever updated by the desktop scroll engine. A wide touch tablet or a
-   reduced-motion desktop used to get a visible, functional-looking,
-   permanently-dead gauge here, hence gating on can-depth-drill.
-
-   The width floor matches the drill's own floor (768px, per __canDepthDrill)
-   rather than 1024px. It was 1024, which left 768-1023px mouse users running
-   the full fixed 3D drill with no progress indicator and no navigation
-   affordance at all — the 1-9 shortcuts exist but are undiscoverable. Below
-   1024 it tucks in tighter and drops the metre labels, keeping the track,
-   fill and marker: the instrument reads, without crowding a narrow window. */
 @media (min-width: 768px) { html.can-depth-drill .depth-gauge { display: flex; } }
 @media (min-width: 768px) and (max-width: 1023px) {
   html.can-depth-drill .depth-gauge { right: 1rem; height: 52vh; }
@@ -633,41 +524,6 @@ html.can-depth-drill .depth-gauge__marker { will-change: transform; }
   transition: none;
 }
 
-.depth-gauge__labels {
-  /* Explicit width: the labels are absolutely positioned (zero-contribution
-     to flow), so without this the container collapses to 0 and labels anchored
-     at left:0 grow rightward off the viewport edge. A real width + right-anchor
-     (below) makes them flow *inward* from a fixed point, never clipping. */
-  position: relative; z-index: 2; height: 100%; width: 3.6rem;
-  display: flex; flex-direction: column;
-}
-
-.depth-gauge__label {
-  position: absolute; right: 0; text-align: right;
-  font-family: var(--font-mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.06em;
-  color: rgba(26, 43, 60, 0.72); /* 5.2:1 over --paper at 8.8px — clears WCAG AA (0.55 measured 3.3:1, still failing) */
-  white-space: nowrap;
-  transform: translateY(-50%);
-  transition: transform var(--dur-press) var(--ease-out), color 0.3s ease, font-weight 0.3s ease;
-  cursor: pointer;
-  padding: 0.2rem 0.3rem;
-}
-
-.depth-gauge__label:hover {
-  color: var(--survey-text);
-}
-
-.depth-gauge__label.is-active {
-  color: var(--survey);
-  font-weight: 600;
-}
-
-body.is-dark .depth-gauge__marker { border-color: var(--dark-bg); }
-body.is-dark .depth-gauge__label { color: rgba(244, 240, 232, 0.72); } /* headroom for the translucent --dark-bg (0.72 alpha) letting the canvas lighten the backdrop */
-body.is-dark .depth-gauge__label.is-active { color: var(--survey); }
-
 /* ═══════════════════════════════════════════════════════════ */
 /* STRATA — fixed overlay content layer                       */
 /* ═══════════════════════════════════════════════════════════ */
@@ -683,16 +539,6 @@ body.is-dark .depth-gauge__label.is-active { color: var(--survey); }
   pointer-events: auto;
 }
 
-.stratum {
-  position: relative;
-  display: flex; align-items: center; justify-content: center;
-  padding: clamp(1.5rem, 4vw, 3.8rem);
-  padding-bottom: clamp(3.5rem, 6vh, 5rem);
-  pointer-events: auto;
-  opacity: 1;
-  transform: none;
-}
-
 html.can-depth-drill .strata {
   position: fixed; inset: 0;
   perspective: 1200px;
@@ -700,79 +546,6 @@ html.can-depth-drill .strata {
   overflow: hidden;
   pointer-events: none;
 }
-
-html.can-depth-drill .stratum {
-  position: absolute; inset: 0;
-  pointer-events: none;
-  /* Initial state: deep in z-axis, invisible — script.js's boot() then
-     drives this via GSAP as the master ScrollTrigger progresses. */
-  opacity: 0;
-  transform: translateZ(-1500px) scale(0.5) rotateX(5deg);
-}
-
-.stratum.is-active {
-  pointer-events: auto;
-}
-
-/* In depth-drill mode the base rule `html.can-depth-drill .stratum` sets
-   pointer-events:none (so the stacked, inactive fixed overlays never
-   intercept the cursor). That selector's specificity (0,2,1) outranks a bare
-   `.stratum.is-active` (0,2,0), so without this higher-specificity re-enable
-   the ACTIVE stratum stays non-interactive — the hero flow field never sees
-   the cursor and in-stratum links/buttons aren't clickable. Match the base
-   rule's specificity + the extra class so the active section is hit-testable. */
-html.can-depth-drill .stratum.is-active {
-  pointer-events: auto;
-}
-
-/* will-change is applied only while a section is transiently entering/exiting
-   (via .is-transiting, toggled in JS) so the browser isn't holding a promoted
-   GPU layer for every currently-active section simultaneously — see script.js
-   updateSections(). Perf: avoids stacking many composited layers at once. */
-.stratum.is-transiting {
-  will-change: transform, opacity;
-}
-
-.stratum--dark {
-  color: var(--dark-ink);
-  /* Perf: flat fill at the original alpha instead of backdrop-filter:
-     blur(12px). A live blur over a full-viewport fixed layer recomposites
-     every frame; dropping just the blur (keeping the original 0.65 alpha)
-     costs nothing per-frame without darkening the section. */
-  background: rgba(18, 26, 38, 0.65);
-  border-radius: 8px;
-}
-
-.stratum--dark::before {
-  content: ""; position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, rgba(244, 240, 232, 0.028) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(244, 240, 232, 0.022) 1px, transparent 1px),
-    radial-gradient(ellipse at 30% 40%, rgba(67, 84, 110, 0.38), transparent 62%);
-  background-size: 72px 72px, 72px 72px, auto;
-  pointer-events: none; z-index: 0;
-  border-radius: inherit;
-}
-
-.stratum--dark .stratum__inner {
-  position: relative;
-  z-index: 1;
-}
-
-.stratum--dark .stratum__copy {
-  text-shadow: 0 2px 20px var(--black-58);
-}
-
-/* Heading accents follow the section discipline carried by the SECTIONS
-   manifest: survey work in terracotta, validated dark strata in teal, and
-   proof/data moments in gold. The fallback remains survey for unspecialised
-   surfaces such as the hero and contact card. */
-#perception, #infrastructure, #journey { --heading-accent: var(--survey); }
-#training, #interface {
-  --heading-primary: var(--dark-ink);
-  --heading-accent: var(--validated-bright);
-}
-#proof { --heading-accent: var(--gold); }
 
 /* Per-section discipline accents — one source for the core-sample gauge
    bands, the mobile slab accent bars, the section sigil strokes, and the
@@ -803,493 +576,14 @@ html.can-depth-drill .stratum.is-active {
   #proof          { --strata-accent: var(--gold);             --strata-band: color-mix(in oklch, var(--gold) 22%, transparent); }
   #contact        { --strata-accent: var(--dark-bg-solid);    --strata-band: color-mix(in oklch, var(--dark-bg-solid) 55%, transparent); }
 }
-
-/* ═══════════════════════════════════════════════════════════ */
-/* WINDOWED FRAME — frosted glass panel around each stratum   */
-/* ═══════════════════════════════════════════════════════════ */
-
-.stratum__window {
-  position: relative;
-  width: 100%;
-  max-width: 1180px;
-  max-height: 88vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper-82);
-  border: 1px solid var(--cream-55);
-  border-radius: 16px;
-  box-shadow:
-    0 0 0 1px var(--ink-06),
-    0 32px 80px var(--ink-14),
-    inset 0 1px 0 var(--white-60),
-    inset 0 -1px 0 var(--ink-06);
-  overflow: hidden;
-  padding: clamp(1.8rem, 3vw, 3rem);
-  contain: layout style;
-}
-
-.stratum--dark .stratum__window {
-  /* Perf: was var(--dark-bg) (0.72 alpha) + backdrop-filter: blur(8px) — a
-     second stacked live blur on top of the section-level one above. Just
-     drop the blur and keep the original translucent variable so the panel
-     still reads as a distinct "window", with zero per-frame compositing cost. */
-  background: var(--dark-bg);
-  border-color: var(--cream-10);
-  box-shadow:
-    0 0 0 1px var(--cream-04),
-    0 32px 80px var(--black-38),
-    inset 0 1px 0 var(--cream-12),
-    inset 0 -1px 0 var(--black-18);
-}
-
-.stratum__window::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--survey) 0%, transparent 60%);
-  opacity: 0.5;
-  border-radius: 16px 16px 0 0;
-  z-index: 10;
-}
-.stratum--dark .stratum__window::before {
-  background: linear-gradient(90deg, var(--survey) 0%, var(--validated) 60%, transparent 100%);
-  opacity: 0.4;
-}
-
-.stratum__window::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 16px;
-  background: transparent;
-  pointer-events: none;
-  box-shadow:
-    inset 12px 12px 0 -10px var(--survey),
-    inset -12px -12px 0 -10px var(--survey);
-  opacity: 0.35;
-  z-index: 10;
-}
-
-/* A restrained LayerCAM-inspired surface, used only on the perception
-   stratum. It reads as attention heatmap grain rather than a generic sitewide
-   texture and stays behind the actual content. */
-.attention-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.16;
-  background-image:
-    radial-gradient(circle at 18% 24%, rgba(178, 79, 32, 0.5) 0 1px, transparent 1.8px),
-    radial-gradient(circle at 72% 61%, rgba(61, 114, 164, 0.34) 0 1px, transparent 1.9px),
-    radial-gradient(ellipse at 28% 38%, rgba(178, 79, 32, 0.18), transparent 42%),
-    radial-gradient(ellipse at 74% 64%, rgba(61, 114, 164, 0.14), transparent 46%);
-  background-size: 13px 13px, 17px 17px, 100% 100%, 100% 100%;
-  mix-blend-mode: multiply;
-}
-#perception .stratum__inner { position: relative; z-index: 1; }
-
-#hero .stratum__inner {
-  max-width: 1220px;
-  max-height: 88vh;
-}
-
-.stratum__inner {
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(26, 43, 60, 0.15) transparent;
-}
-
-.stratum__inner::-webkit-scrollbar { width: 4px; }
-.stratum__inner::-webkit-scrollbar-track { background: transparent; }
-.stratum__inner::-webkit-scrollbar-thumb { background: rgba(26, 43, 60, 0.15); border-radius: 2px; }
-
-.stratum__inner--center { text-align: center; display: flex; flex-direction: column; align-items: center; }
-
-.stratum__label {
-  display: inline-flex; align-items: center; gap: 0.55rem;
-  font-size: 0.62rem; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--survey-text);
-  margin-bottom: 0.85rem; opacity: 0.86;
-}
-/* Per-section sigil: a tiny authored glyph in the section's discipline
-   color (label text keeps the accessible --survey-text). Dash-drawn on
-   entry by whichever motion engine owns the layout; the default state is
-   fully drawn, so reduced-motion/no-JS need nothing. Replaces the old
-   generic rotated-square diamond ::before. */
-.stratum__sigil {
-  width: 0.72rem;
-  height: 0.72rem;
-  flex: 0 0 auto;
-  color: var(--strata-accent, currentColor);
-  opacity: 0.85;
-}
-.stratum--dark .stratum__sigil {
-  color: var(--strata-accent-bright, var(--strata-accent, currentColor));
-}
-
-.stratum--dark .stratum__label { color: rgba(244, 240, 232, 0.5); }
-
-.stratum__grid {
-  display: grid; grid-template-columns: 1fr; gap: 2.25rem;
-  align-items: center;
-}
-
-@media (min-width: 900px) {
-  .stratum__grid { grid-template-columns: 0.9fr 1.1fr; gap: clamp(3rem, 5vw, 4.8rem); }
-  .stratum__grid--reverse { grid-template-columns: 1.1fr 0.9fr; }
-  .stratum__grid--reverse .stratum__visual { order: -1; }
-}
-
-.stratum__copy {
-  position: relative;
-  max-width: 470px;
-  padding-top: 0.8rem;
-}
-.stratum__copy::before {
-  content: "";
-  position: absolute; top: 0; left: 0;
-  width: 5.5rem; height: 1px;
-  background: linear-gradient(90deg, var(--survey), transparent);
-  opacity: 0.62;
-}
-.stratum--dark .stratum__copy::before {
-  background: linear-gradient(90deg, var(--dark-ink), transparent);
-  opacity: 0.32;
-}
-
-.stratum__id { font-size: 0.72rem; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.6rem; }
-.stratum--dark .stratum__id { color: var(--dark-ink-soft); }
-
-.stratum__title {
-  font-family: var(--font-display); font-weight: 400;
-  font-size: 2rem;
-  line-height: 0.98; letter-spacing: -0.02em;
-  margin-bottom: 1rem;
-  text-transform: uppercase;
-  color: var(--heading-primary);
-}
-.stratum__title--center { text-align: center; margin-bottom: 1.5rem; }
-
-.stratum__desc { font-size: 1rem; line-height: 1.75; color: var(--ink-soft); margin-bottom: 1.1rem; max-width: 42ch; }
-.stratum--dark .stratum__desc { color: var(--dark-ink-soft); }
-.stratum__desc strong { font-weight: 700; color: var(--ink); }
-.stratum--dark .stratum__desc strong { color: var(--dark-ink); }
-.stratum__desc em { font-style: normal; color: var(--survey-text); font-weight: 600; }
-.stratum--dark .stratum__desc em { color: #E8B86D; }
-.stratum__desc code {
-  font-family: var(--font-mono); font-size: 0.82em;
-  padding: 0.08em 0.34em; border-radius: 3px;
-  background: var(--survey-08); color: var(--survey-text);
-}
-.stratum--dark .stratum__desc code { background: rgba(232, 116, 40, 0.12); color: #E8B86D; }
-
-.stratum__tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.35rem; }
-.stratum__tags span {
-  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em;
-  text-transform: uppercase; padding: 0.32rem 0.56rem;
-  border: 1px solid var(--ink-13);
-  background: var(--paper-58);
-  color: var(--ink-soft);
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px var(--cream-50);
-  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
-}
-.stratum__tags span:hover { border-color: var(--survey); color: var(--survey-text); background: rgba(246, 232, 209, 0.72); }
-.stratum--dark .stratum__tags span {
-  border-color: var(--cream-16);
-  background: rgba(244, 240, 232, 0.055);
-  color: var(--dark-ink-soft);
-  box-shadow: none;
-}
-
-.stratum__link {
-  font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
-  color: var(--survey-text); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 0.35em;
-  display: inline-flex; align-items: center; min-height: 44px;
-  transition: transform var(--dur-press) var(--ease-out);
-}
-.stratum__link:hover { color: var(--survey); }
-.stratum--dark .stratum__link { color: rgba(244, 240, 232, 0.8); }
-
-/* Row holding the live-demo CTA + repo link. */
-.stratum__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.4rem; }
-
-/* Prominent "live deploy" affordance — a filled, bracketed button with a
-   live-pulse dot, distinct from the dotted-underline repo link. Only used
-   on strata that actually have a public deployment (perception, training). */
-.stratum__link--live {
-  text-decoration: none;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--survey);
-  border-radius: 5px;
-  background: var(--survey-08);
-  color: var(--survey-text);
-  box-shadow: inset 0 0 0 1px var(--cream-50);
-  transition: color 0.25s ease, background-color 0.25s ease, transform var(--dur-press) var(--ease-out);
-}
-.stratum__link--live::before {
-  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.5rem;
-  border-radius: 50%; background: var(--survey);
-  box-shadow: 0 0 0 0 var(--survey-glow);
-  animation: live-pulse 2.4s ease-out infinite;
-}
-/* Perf: the old live-pulse animated box-shadow spread, which repainted the
-   dot every frame. A scaling+fading ring on ::after reads identically (an
-   expanding shadow) while animating only transform/opacity — composited.
-   Same duration, same keyframes, same survey-glow colour. */
-.stratum__link--live::after {
-  content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px;
-  margin-top: -3px; border-radius: 50%; pointer-events: none;
-  background: var(--survey-glow);
-  animation: live-pulse-ring 2.4s ease-out infinite;
-}
-.stratum__link--live { position: relative; }
-.stratum__link--live:hover { background: var(--survey-14); color: var(--survey); }
-.stratum--dark .stratum__link--live {
-  color: #E8B86D; background: rgba(232, 116, 40, 0.10);
-  border-color: rgba(232, 116, 40, 0.7); box-shadow: none;
-}
-@keyframes live-pulse {
-  0%   { box-shadow: 0 0 0 0 var(--survey-glow); }
-  70%  { box-shadow: 0 0 0 6px rgba(178, 79, 32, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(178, 79, 32, 0); }
-}
-@keyframes live-pulse-ring {
-  0%   { transform: scale(1); opacity: 0.34; }
-  70%  { transform: scale(2.8); opacity: 0; }
-  100% { transform: scale(2.8); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stratum__link--live::before, .stratum__link--live::after { animation: none; }
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* HERO                                                       */
-/* ═══════════════════════════════════════════════════════════ */
-
-/* The hero is ONE framed instrument object with an internal seam, not a
-   text column beside a floating card. Below 900px the plate wrappers go
-   display:contents (see the mobile block) and the document-flow hero
-   underneath is what renders — the plate is a depth-drill affordance. */
-.hero-layout {
-  display: flex; justify-content: center; align-items: center;
-  position: relative;
-}
-
-.hero-plate {
-  position: relative;
-  width: 100%;
-  max-width: 1220px;
-  /* Substrate lives on .hero-plate__paper, not here — see below. */
-  background: transparent;
-  border: 1px solid var(--plate-line);
-  box-shadow: 0 18px 60px var(--ink-07);
-  /* Gives the plate its own stacking context so the z-index:-1 substrate
-     lands at the bottom of *this* box rather than escaping behind the
-     page's own background layers. */
-  isolation: isolate;
-}
-
-/* The plate's paper substrate. Negative z-index inside the plate's stacking
-   context puts it below the in-flow rails/body and the absolutely-positioned
-   brackets, but above everything outside the plate.
-
-   Opaque by default on purpose: every path that never runs the boot morph —
-   no WebGL, lite background, low tier, reduced motion, JS disabled entirely —
-   gets a solid plate with no further rules and no chance of being stranded
-   translucent. The morph is what makes it start clear, not what makes it
-   end solid. */
-.hero-plate__paper {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--paper);
-  opacity: 1;
-}
-
-/* Translucent wherever there is a live network behind it to show through.
-     .bg-webgl        already excludes reduced-motion, Save-Data and no-hover
-                      devices (they resolve to 'lite' or 'off' in the head).
-     .can-depth-drill excludes every layout where the plate isn't a plate.
-
-   Deliberately NOT gated on tier. An earlier version added :not(.tier-low)
-   so the plate would fall back to solid on weak devices — but the rolling
-   frame-time watcher steps the tier down under exactly the load that
-   scrolling the drill produces, so the selector stopped matching mid-session
-   and the plate visibly snapped opaque on the way back up to the hero. The
-   substrate is a fixed property of the plate, not a performance dial; it
-   costs nothing per frame, so nothing about it should react to tier. */
-html.bg-webgl.can-depth-drill .hero-plate__paper { opacity: 0.08; }
-
-/* .depth-gauge is position:fixed at right:2.5rem and is ~70px wide (4px track
-   + 0.5rem gap + 3.6rem labels), so it occupies the rightmost ~110px. A centred
-   1220px plate clears it by only ~16px at 1512px and not at all between roughly
-   1300-1400px. Yield the gauge its lane explicitly rather than trusting the
-   centring maths. Scoped to the same 1024px floor that reveals the gauge. */
-@media (min-width: 1024px) {
-  .hero-plate { max-width: min(1220px, 100vw - 16rem); }
-}
-
-/* ── instrument chrome: rails ── */
-.hero-plate__rail {
-  display: flex; align-items: center;
-  gap: clamp(0.9rem, 2.2vw, 2.1rem);
-  min-height: 38px;
-  padding: 0 clamp(0.9rem, 1.8vw, 1.5rem);
-  font-family: var(--font-mono); font-weight: 500;
-  font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: rgba(26, 43, 60, 0.5);
-  white-space: nowrap;
-}
-.hero-plate__rail--top { border-bottom: 1px solid var(--ink-18); }
-.hero-plate__rail--bottom { border-top: 1px solid var(--ink-18); justify-content: space-between; }
-.hero-plate__cell--key { color: var(--survey-text); }
-.hero-plate__cell--state { margin-left: auto; color: var(--survey-text); }
-
-/* ── the seam: one grid, no gutter, no negative margin ── */
-.hero-plate__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
-  align-items: stretch;
-  /* Reserved before the reveal or morph ever runs — CLS budget is 0. */
-  min-height: clamp(380px, 52vh, 520px);
-}
-
-.hero__left {
-  display: flex; flex-direction: column; align-items: flex-start;
-  min-width: 0;
-  padding: clamp(1.5rem, 2.8vw, 2.5rem) clamp(1.3rem, 2.2vw, 2.1rem);
-}
-
-.hero__name {
-  display: flex; flex-direction: column;
-  /* Aldrich is a single-weight (400) face — heft comes from -webkit-text-stroke,
-     not font-weight synthesis. One weight in the hero per the type-discipline rule. */
-  font-family: var(--font-display); font-weight: 400;
-  line-height: 0.9; letter-spacing: -0.02em;
-  margin-bottom: 0.4rem;
-  text-shadow: 0 10px 42px var(--ink-07);
-}
-
-.hero__word { display: flex; }
-.hero__char {
-  display: inline-block;
-  /* Larger floor than the previous clamp (it has to anchor the plate), lower
-     ceiling (it now lives inside padded chrome, not the open viewport). */
-  font-size: clamp(4.2rem, 6.6vw, 5.8rem);
-  font-weight: 400;
-  color: var(--heading-primary);
-  -webkit-text-stroke: clamp(1.4px, 0.2vw, 2.2px) currentColor;
-}
-.hero__word--accent .hero__char { color: var(--heading-accent); }
-
-.heading-primary {
-  color: var(--heading-primary);
-}
-.heading-accent {
-  color: var(--heading-accent) !important;
-}
-
-@media (min-width: 768px) {
-  /* .hero__char size/weight now handled by the responsive clamp above */
-  .stratum__title { font-size: 2.45rem; }
-}
-
-@media (min-width: 1200px) {
-  .stratum__title { font-size: 2.85rem; }
-  .stratum__title--center { font-size: 3rem; }
-}
-
-@media (min-width: 900px) and (max-height: 760px) {
-  .stratum__title { font-size: 2.35rem; }
-}
-
-.hero__role { font-size: 0.7rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--hero-role); margin: 0.55rem 0 1.25rem; }
-
-/* Tightened measure so the tagline forms a clean block above the manifest
-   instead of trailing off across the plate. */
-.hero__tagline { font-size: clamp(1.15rem, 1.35vw, 1.32rem); line-height: 1.58; font-weight: 500; color: var(--ink-soft); max-width: 34ch; margin-bottom: 1.2rem; }
-.hero__tagline strong { font-weight: 700; color: var(--ink); border-bottom: 1px dotted var(--survey); }
-
-/* ── manifest: the hero finally asserting what the work is ──
-   Rows are real anchors so they navigate with JS disabled; script.js upgrades
-   them to scroll-progress moves and asserts each depth against SECTIONS. */
-.hero-manifest {
-  list-style: none;
-  width: 100%;
-  margin-top: auto;
-  padding-top: clamp(1rem, 2.2vh, 1.6rem);
-  border-top: 1px solid var(--ink-18);
-}
-.hero-manifest__row { display: flex; align-items: center; gap: 0.6rem; }
-.hero-manifest__jump {
-  position: relative;
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: 4.1rem minmax(0, 1fr) auto;
-  align-items: center; gap: 0.85rem;
-  min-height: 38px;
-  padding: 0.25rem 0.35rem;
-  text-decoration: none; color: inherit;
-  border-bottom: 1px solid var(--ink-08);
-  transition: background-color 0.2s ease;
-}
-.hero-manifest__row:last-child .hero-manifest__jump { border-bottom: 0; }
-.hero-manifest__jump:hover { background: var(--survey-08); }
-.hero-manifest__code { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.06em; color: var(--survey-text); }
-/* Switzer, not Aldrich — Aldrich is never used below ~1rem. */
-.hero-manifest__name { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
-.hero-manifest__depth { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--ink-soft); }
-.hero-manifest__badge {
-  flex: 0 0 auto;
-  display: inline-flex; align-items: center;
-  min-height: 34px; padding: 0 0.5rem;
-  font-size: 0.58rem; letter-spacing: 0.1em;
-  text-decoration: none; color: var(--ink-soft);
-  border: 1px solid var(--ink-12); border-radius: 3px;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-.hero-manifest__badge:hover { border-color: var(--ink-22); color: var(--ink); }
-.hero-manifest__badge--live { color: var(--validated); border-color: rgba(42, 96, 84, 0.32); }
-.hero-manifest__badge--live:hover { color: var(--validated); border-color: var(--validated); }
-
-/* Bracketed selection language — the same visual primitive as the searchlight
-   and pipe-card bounding boxes, reserved for actual keyboard selection. */
-.capability:focus-visible {
-  outline: none;
-  box-shadow: inset 3px 0 0 var(--cap), inset 0 0 0 1px var(--cap-border);
-}
-.capability:focus-visible::before,
-.capability:focus-visible::after,
-.hero-manifest__jump:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: 5px 0;
-  pointer-events: none;
-  border: 1px solid var(--cap);
-  opacity: 0.72;
-  clip-path: polygon(0 0, 18px 0, 18px 1px, 1px 1px, 1px 18px, 0 18px, 0 0, 100% 0, 100% 18px, calc(100% - 1px) 18px, calc(100% - 1px) 1px, calc(100% - 18px) 1px, calc(100% - 18px) 0, 0 0, 0 100%, 18px 100%, 18px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 18px), 0 calc(100% - 18px), 0 100%, 100% 100%, 100% calc(100% - 18px), calc(100% - 1px) calc(100% - 18px), calc(100% - 1px) calc(100% - 1px), calc(100% - 18px) calc(100% - 1px), calc(100% - 18px) 100%);
-}
-.hero-manifest__jump:focus-visible {
-  outline: none;
-  --cap: var(--survey);
-  background: var(--survey-08);
-}
-.hero-manifest__badge:focus-visible { outline: 2px solid var(--survey); outline-offset: 2px; }
-
-.hero__right { display: flex; border-left: 1px solid var(--plate-line); }
-
 /* Dark "scan field" panel — the plate's field half, flush to the seam. */
 .hero__image-wrap {
   position: relative; width: 100%; height: auto; min-height: 0;
   overflow: hidden;
-  background: linear-gradient(158deg, var(--hero-panel-top) 0%, var(--hero-panel-bottom) 100%);
+  /* Static survey plate behind the live field; also works without canvas. */
+  background:
+    url('../img/survey-relief.svg') center 43% / 100% auto no-repeat,
+    linear-gradient(158deg, var(--hero-panel-top) 0%, var(--hero-panel-bottom) 100%);
   border: 0;
   border-radius: 0;
   box-shadow:
@@ -1342,32 +636,6 @@ html.can-depth-drill #hero:not(.is-active) .hero__scanline {
   90%  { opacity: 0.85; }
   100% { transform: translate3d(0, 0, 0); opacity: 0; }
 }
-.hero__image-wrap::after {
-  content: "ATTENTION FIELD · COARSE → FINE";
-  position: absolute; left: 0.75rem; bottom: 0.68rem; z-index: 4;
-  font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.1em;
-  color: var(--survey); opacity: 0.8;
-  text-shadow: 0 1px 8px rgba(12, 18, 27, 0.6);
-}
-
-.hero__surface-tag {
-  position: absolute;
-  left: 0.75rem;
-  top: 0.75rem;
-  z-index: 4;
-  font-size: 0.55rem;
-  letter-spacing: 0.1em;
-  color: var(--reticle);
-  opacity: 0;
-  transform: translateY(5px);
-  transition: opacity 0.4s ease, transform 0.7s var(--ease-expo);
-}
-body.is-surface-locked .hero__surface-tag { opacity: 1; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__surface-tag { opacity: 1; transform: none; }
-}
-
 /* The scanline is the drill's own progress cue. Where the drill never runs —
    touch-first phones/tablets, reduced motion, no-JS — it was still sweeping
    forever: an always-on GPU layer plus a 12px box-shadow repaint every frame
@@ -1381,7 +649,7 @@ html:not(.can-depth-drill) .hero__scanline { animation: none; }
    corner arms on the plate's own outer edge. Each is its own element so all
    four can draw in independently at boot. */
 .survey-brackets {
-  position: absolute; inset: -6px; pointer-events: none; z-index: 5;
+  position: absolute; inset: 3px; pointer-events: none; z-index: 5;
 }
 .survey-brackets span {
   position: absolute;
@@ -1393,1587 +661,151 @@ html:not(.can-depth-drill) .hero__scanline { animation: none; }
 .survey-brackets span:nth-child(3) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
 .survey-brackets span:nth-child(4) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
 
-/* Lives in the bottom rail now — a cell in the instrument, not an orphan
-   floating in the gap the plate no longer has. */
-.hero__scroll-cue {
-  display: flex; align-items: center; gap: 0.5rem;
-  font-size: 0.6rem; letter-spacing: 0.14em; color: rgba(26, 43, 60, 0.5);
-  animation: cue-pulse 2.5s ease-in-out infinite;
+/* The active chapter is the only interactive surface. Native flow is the fallback. */
+:root { --sheet: #f8f5ec; --rule: #cfcabd; --pad: clamp(24px, 3.6vw, 60px); }
+.stratum {
+  display: flex; align-items: center; justify-content: center; position: relative;
+  padding: 3rem 5vw; color: var(--ink); scroll-margin-top: 48px;
 }
-.hero__scroll-cue svg { width: 11px; height: 16px; animation: cue-arrow 2.5s ease-in-out infinite; }
-/* Perf: pause the cue loops once the drill leaves the hero (same reasoning
-   as the scanline pause above). */
-html.can-depth-drill #hero:not(.is-active) .hero__scroll-cue,
-html.can-depth-drill #hero:not(.is-active) .hero__scroll-cue svg {
-  animation-play-state: paused;
-}
-
-@media (max-width: 899px) {
-  .hero__scroll-cue { display: none; }
-}
-
-@keyframes cue-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
-@keyframes cue-arrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
-
-/* ── responsive ladder (§3.1) ── */
-@media (max-width: 1279px) {
-  .hero-plate__body { grid-template-columns: minmax(0, 1fr) 380px; }
-}
-@media (max-width: 1023px) {
-  .hero-plate__body { grid-template-columns: minmax(0, 1fr) 320px; }
-  /* Top rail keeps only its key cell and the state readout. */
-  .hero-plate__rail--top .hero-plate__cell:not(.hero-plate__cell--key):not(.hero-plate__cell--state) { display: none; }
-  .hero-manifest__jump { grid-template-columns: 4.1rem minmax(0, 1fr); }
-  .hero-manifest__depth { display: none; }
-}
-
-/* Below 900px the plate stops being a two-column plate: the wrappers become
-   display:contents and the hero linearises (field first, stacked type
-   below). The plate *layout* is a depth-drill affordance — but the plate's
-   instrument chrome is the hero's identity, so the rails are linearised
-   along with everything else rather than deleted. See the rail rules below. */
-@media (max-width: 899px) {
-  .hero-plate {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    border: 1px solid var(--plate-line);
-    border-radius: 14px;
-    background: var(--paper);
-    background-image: radial-gradient(var(--ink-14) 0.75px, transparent 0.75px);
-    background-size: 16px 16px;
-    box-shadow:
-      0 0 0 1px var(--ink-06),
-      0 12px 36px -4px rgba(26, 43, 60, 0.1),
-      inset 0 1px 0 var(--white-60);
-    overflow: hidden;
-    isolation: isolate;
-    position: relative;
-  }
-
-  .hero-plate__paper { display: none; }
-
-  .survey-brackets {
-    display: block;
-    position: absolute;
-    inset: 4px;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .survey-brackets span {
-    width: 16px;
-    height: 16px;
-    border-color: var(--survey);
-    opacity: 0.5;
-  }
-
-  .hero-plate__rail {
-    display: flex;
-    align-items: center;
-    padding: 0 clamp(0.75rem, 3vw, 1.25rem);
-    min-height: 36px;
-    font-size: 0.58rem;
-    letter-spacing: 0.1em;
-    gap: 0.85rem;
-  }
-  #hero .hero-plate__rail--top {
-    order: 0;
-    border-bottom: 1px solid var(--ink-18);
-    background: rgba(244, 240, 232, 0.6);
-  }
-  #hero .hero-plate__rail--top .hero-plate__cell:not(.hero-plate__cell--key) {
-    display: none;
-  }
-  #hero .hero-plate__rail--bottom {
-    order: 3;
-    border-top: 1px solid var(--ink-18);
-    background: rgba(244, 240, 232, 0.6);
-    justify-content: space-between;
-  }
-
-  .hero-plate__body {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-height: auto;
-    order: 1;
-  }
-
-  .hero-layout {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    width: 100%;
-  }
-
-  .hero__left {
-    padding: clamp(1rem, 3.5vw, 1.6rem) clamp(0.85rem, 3vw, 1.4rem) 0.5rem;
-    width: 100%;
-  }
-
-  .hero__right {
-    display: flex;
-    border-left: 0;
-    padding: 0 clamp(0.85rem, 3vw, 1.4rem);
-    width: 100%;
-    margin: 0.25rem 0 0.85rem;
-  }
-
-  .hero__image-wrap {
-    width: 100%;
-    height: clamp(180px, 25vh, 220px);
-    min-height: 180px;
-    max-height: 230px;
-    aspect-ratio: auto;
-    border: 1px solid var(--cream-16);
-    border-radius: 8px;
-    background: #0B131E;
-    box-shadow:
-      0 12px 32px var(--black-40),
-      inset 0 0 60px var(--black-50),
-      inset 0 0 0 1px var(--cream-05);
-  }
-
-  #hero-surface-tag {
-    display: none;
-  }
-
-  .hero-manifest {
-    width: 100%;
-    margin-top: 0.5rem;
-    padding-top: 0.65rem;
-    border-top: 1px solid var(--ink-18);
-  }
-
-  .hero-manifest__jump {
-    min-height: 44px;
-    padding: 0.35rem 0.5rem;
-  }
-
-  .hero-manifest__badge {
-    min-height: 44px;
-    padding: 0 0.65rem;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* AERIAL STAGE (Searchlight ROI)                             */
-/* ═══════════════════════════════════════════════════════════ */
-
-.aerial-stage {
-  position: relative; aspect-ratio: 4 / 3;
-  max-height: 42vh; overflow: hidden; border-radius: 4px;
-  background: var(--datum);
-  border: 1px solid var(--ink-10);
-  box-shadow: 0 18px 52px var(--ink-10);
-}
-
-.aerial-stage--single-decode::before {
-  content: "";
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  /* Declared here (not via a custom property in an inline style attribute)
-     because relative url() in a custom property resolves against the base
-     URL of the declaration site — for an inline style that's the document,
-     which turned this into a 404 on /img/. Stylesheet-relative is correct
-     in every browser. */
-  background-image: url('../img/hero-aerial-800.webp');
-  background-size: cover;
-  background-position: center;
-  filter: blur(14px) saturate(0.7) brightness(0.85);
-}
-.aerial-stage__sharp {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  z-index: 2;
-}
-/* Initial tight crop is a desktop-drill animation start state — the GSAP
-   perception timeline drives it. Non-drill visitors get the readable,
-   fully-revealed image as the static default. */
-html.can-depth-drill .aerial-stage__sharp { clip-path: inset(28% 32% 38% 30%); }
-
-.aerial-stage__roi {
-  position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  border: 2px solid var(--survey);
-  box-shadow: 0 0 10px var(--survey-glow);
-  transform-origin: top left;
-  opacity: 0;
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* ARCH FIGURE (project SVGs)                                 */
-/* ═══════════════════════════════════════════════════════════ */
-
-.arch-figure {
-  margin-top: 1rem; border-radius: 6px; overflow: hidden;
-  border: 1px solid var(--ink-09);
-  background: var(--paper-72);
-  box-shadow: 0 18px 52px var(--ink-08);
-}
-.arch-figure img { width: 100%; height: auto; }
-.arch-figure figcaption {
-  font-size: 0.6rem; letter-spacing: 0.06em; padding: 0.58rem 0.72rem;
-  color: var(--ink-faint);
-  border-top: 1px solid var(--ink-06);
-}
-
-.arch-figure--dark {
-  border-color: var(--cream-10);
-  background: rgba(17, 25, 36, 0.42);
-  box-shadow: 0 18px 52px var(--black-22);
-}
-.arch-figure--dark figcaption { color: var(--cream-45); border-top-color: var(--cream-07); }
-
-/* ═══════════════════════════════════════════════════════════ */
-/* SEAM STAGE (Neural Canvas)                                 */
-/* ═══════════════════════════════════════════════════════════ */
-
-.seam-stage {
-  position: relative; height: min(38vh, 300px); overflow: hidden; border-radius: 6px;
-  border: 1px solid var(--cream-10);
-  box-shadow: 0 18px 52px var(--black-22);
-}
-
-.seam-stage__content, .seam-stage__style { position: absolute; inset: 0; }
-.seam-stage__content svg, .seam-stage__style svg { width: 100%; height: 100%; display: block; }
-.seam-stage__content { z-index: 1; }
-.seam-stage__style { z-index: 2; }
-html.can-depth-drill .seam-stage__style { clip-path: inset(0 100% 0 0); }
-/* The sweep divider only makes sense mid-animation; hide it whenever the
-   drill isn't running the seam timeline. mobile-motion.js reveals it
-   transiently during the one-time sweep/replay via inline styles. */
-html:not(.can-depth-drill) .seam-stage__divider { opacity: 0; }
-
-.seam-stage__divider {
-  position: absolute; top: 0; bottom: 0; left: 0; width: 3px;
-  background: var(--dark-ink);
-  box-shadow: 0 0 16px rgba(244, 240, 232, 0.5);
-  z-index: 5;
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* PIPELINE (PixelQueue)                                      */
-/* ═══════════════════════════════════════════════════════════ */
-
-.pipeline {
-  display: flex; align-items: stretch; gap: 0;
-  margin-bottom: 0.75rem;
-}
-
-.pipe-connector { display: flex; align-items: center; width: 36px; flex-shrink: 0; }
-.pipe-connector svg { width: 100%; height: 4px; }
-
-.pipe-card {
-  flex: 1; min-width: 0;
-  padding: 0.5rem; border-radius: 6px;
-  border: 1px solid var(--ink-11);
-  display: flex; flex-direction: column; justify-content: space-between;
-  min-height: 90px; position: relative; overflow: hidden;
-  box-shadow: 0 14px 34px var(--ink-08);
-}
-html.can-depth-drill .pipe-card { opacity: 0; transform: translateY(12px); }
-
-.pipe-card__name { font-size: 0.55rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(26, 43, 60, 0.4); margin-top: auto; padding-top: 0.3rem; }
-
-.pipe-card--ui { background: rgba(244, 240, 232, 0.76); }
-
-.pipe-card__grid-bg {
+.stratum--dark { --sheet: #152538; --ink-soft: #c0cbd3; --rule: #405162; --heading-accent: var(--validated-bright); color: var(--dark-ink); }
+html.can-depth-drill .stratum {
   position: absolute; inset: 0;
-  background-image: linear-gradient(rgba(26, 43, 60, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(26, 43, 60, 0.03) 1px, transparent 1px);
-  background-size: 8px 8px;
-}
-
-.pipe-card__bbox {
-  position: relative; z-index: 1; width: 55px; height: 28px;
-  border: 1.5px solid var(--survey); background: rgba(212, 88, 10, 0.04);
-  margin: 0.3rem 0;
-}
-.pipe-card__bbox span {
-  position: absolute; top: -13px; left: -1px; background: var(--survey); color: var(--dark-ink);
-  /* Was 6px — unreadable. Still deliberately tiny (it stands in for the label
-     a detector draws over a bounding box) but now legible. `top` re-derived
-     from the taller line box so it keeps sitting flush on the bbox edge. */
-  font-size: 8.5px; padding: 0 3px; line-height: 1.4;
-}
-
-.pipe-card--api {
-  background: var(--ink); color: var(--dark-ink); font-size: 0.6rem;
-}
-.pipe-card__route { font-size: 0.55rem; border-bottom: 1px solid rgba(244, 240, 232, 0.06); padding-bottom: 0.2rem; margin-bottom: 0.2rem; }
-.route-method { color: #8fd4b8; font-weight: 600; }
-.pipe-card__json { font-size: 0.55rem; color: #D4C5A8; display: block; margin-bottom: 0.2rem; }
-.pipe-card__status { font-size: 0.55rem; color: #8fd4b8; }
-.pipe-card--api .pipe-card__name { color: rgba(244, 240, 232, 0.35); }
-
-.pipe-card--worker { background: rgba(244, 240, 232, 0.76); font-size: 0.55rem; }
-
-.pipe-task {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 0.1rem 0.25rem; border-radius: 3px; margin-bottom: 0.15rem;
-}
-.pipe-task--done { color: var(--validated); background: rgba(30, 123, 101, 0.05); }
-.pipe-task--active { color: var(--survey-text); background: rgba(212, 88, 10, 0.05); font-weight: 600; }
-.pipe-task--pending { color: rgba(26, 43, 60, 0.35); }
-
-.spinner {
-  width: 7px; height: 7px;
-  border: 1.5px solid currentColor; border-top-color: transparent;
-  border-radius: 50%; animation: spin 1s linear infinite;
-}
-@keyframes spin { 100% { transform: rotate(360deg); } }
-/* Perf: the terminal spinner and cursor blink run forever inside strata that
-   are opacity-0 whenever the drill is elsewhere — pause them while inactive. */
-html.can-depth-drill .stratum:not(.is-active) .spinner,
-html.can-depth-drill .stratum:not(.is-active) .tcursor {
-  animation-play-state: paused;
-}
-
-.pipe-card--db {
-  background: var(--ink); color: var(--dark-ink); font-size: 0.55rem;
-}
-.pipe-card__header { font-size: 0.58rem; opacity: 0.4; border-bottom: 1px solid rgba(244, 240, 232, 0.06); padding-bottom: 0.15rem; margin-bottom: 0.2rem; }
-/* 0.55rem, not the 0.58rem the neighbouring micro-labels moved to: this table
-   sits in a fixed-width mock DB card and 0.58 pushed it 8px past the card's
-   edge. 0.55rem is the tier already used by the rest of the page's instrument
-   labels, and the tighter cell padding buys back the difference. */
-.pipe-table { width: 100%; border-collapse: collapse; font-size: 0.55rem; table-layout: fixed; }
-.pipe-table td { padding: 0.05rem 0.14rem; border-bottom: 1px solid rgba(244, 240, 232, 0.04); overflow-wrap: anywhere; }
-.db-new { color: #8fd4b8; background: rgba(143, 212, 184, 0.06); }
-.pipe-card--db .pipe-card__name { color: rgba(244, 240, 232, 0.35); }
-
-@media (max-width: 767px) {
-  .pipeline { flex-direction: column; gap: 0.4rem; }
-  .pipe-connector { width: 100%; height: 20px; justify-content: center; }
-  .pipe-connector svg { width: 4px; height: 100%; transform: rotate(90deg); }
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* TERMINAL (PyGOG)                                           */
-/* ═══════════════════════════════════════════════════════════ */
-
-.terminal {
-  max-width: 480px; border-radius: 8px; overflow: hidden;
-  border: 1px solid var(--cream-10);
-  background: rgba(18, 26, 38, 0.96);
-  box-shadow: 0 22px 62px var(--black-32);
-}
-
-.terminal__chrome {
-  display: flex; align-items: center; gap: 0.3rem;
-  padding: 0.55rem 0.75rem; background: rgba(12, 18, 27, 0.82);
-  border-bottom: 1px solid var(--cream-05);
-}
-
-.tdot { width: 7px; height: 7px; border-radius: 50%; background: var(--cream-16); }
-.terminal__title { font-size: 0.55rem; color: rgba(244, 240, 232, 0.35); margin-left: 0.4rem; }
-
-.terminal__body {
-  padding: 0.95rem 1.05rem;
-  font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.8; color: #D4C5A8;
-}
-
-html.can-depth-drill .tline { opacity: 0; transform: translateY(6px); }
-.tline.is-typed { opacity: 1; transform: translateY(0); transition: opacity 0.25s ease, transform 0.25s ease; }
-.tprompt { color: rgba(244, 240, 232, 0.4); }
-.tline--ok { color: #8fd4b8; }
-.tcursor { animation: blink 1.2s step-end infinite; }
-@keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
-
-/* ═══════════════════════════════════════════════════════════ */
-/* JOURNEY — HORIZONTAL GEOLOGICAL TIMELINE                   */
-/* ═══════════════════════════════════════════════════════════ */
-
-.journey-timeline {
-  width: 100%;
-  max-width: 900px;
-  position: relative;
-  padding: 1rem 0 2rem;
-}
-.journey-track {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0;
-  position: relative;
-  padding-bottom: 3rem;
-}
-.journey-track::before {
-  content: '';
-  position: absolute;
-  top: 20px; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--depth-line), var(--survey) 40%, var(--validated) 80%, var(--depth-line));
-}
-
-/* Surveyed borehole — replaces the ruler-straight ::before line on the
-   desktop drill. Mobile keeps the straight line for space (its ≤767px
-   vertical override is untouched); reduced-motion and no-JS desktops keep
-   it too — the can-depth-drill class is never set there. The path threads
-   the era markers: viewBox y=12 lands on the marker center (8px from the
-   track's top), so top = 8 − 12 = −4px. */
-.journey-bore { display: none; }
-html.can-depth-drill .journey-bore {
-  display: block;
-  position: absolute;
-  top: -4px; left: 0;
-  width: 100%; height: 24px;
-  z-index: 0;
-  pointer-events: none;
-}
-html.can-depth-drill .journey-track::before { content: none; }
-.journey-bore__stop--edge { stop-color: var(--depth-line); }
-.journey-bore__stop--survey { stop-color: var(--survey); }
-.journey-bore__stop--validated { stop-color: var(--validated); }
-.journey-bore__path { stroke-dasharray: 1000; stroke-dashoffset: 0; }
-.journey-era {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-}
-html.can-depth-drill .journey-era { opacity: 0; transform: translateY(20px); }
-.journey-era__marker {
-  width: 16px; height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--survey);
-  background: var(--paper);
-  box-shadow: 0 0 0 4px var(--survey-12), 0 0 16px var(--survey-glow);
-  margin-bottom: 0.8rem;
-  position: relative;
-  z-index: 2;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.journey-era--active .journey-era__marker {
-  background: var(--survey);
-  box-shadow: 0 0 0 6px var(--survey-18), 0 0 28px var(--survey-glow);
-  transform: scale(1.25);
-}
-.journey-era__card {
-  background: var(--paper-88);
-  border: 1px solid var(--ink-10);
-  border-radius: 8px;
-  padding: 0.75rem 0.85rem;
-  max-width: 160px;
-  text-align: center;
-  box-shadow: 0 8px 24px var(--ink-08);
-  position: relative;
-  transition: clip-path 0.6s var(--ease-expo), box-shadow 0.3s ease;
-}
-html.can-depth-drill .journey-era__card { clip-path: inset(100% 0 0 0); }
-.journey-era.is-cracked .journey-era__card {
-  clip-path: inset(0% 0 0 0);
-}
-.journey-era:hover .journey-era__card {
-  box-shadow: 0 12px 36px var(--ink-16);
-}
-.journey-era[data-stratum="sandstone"] .journey-era__marker { border-color: #c4a67a; box-shadow: 0 0 0 4px rgba(196,166,122,0.18); }
-.journey-era[data-stratum="basalt"] .journey-era__marker { border-color: #5a6d82; box-shadow: 0 0 0 4px rgba(90,109,130,0.18); }
-.journey-era[data-stratum="copper"] .journey-era__marker { border-color: #c47a3a; box-shadow: 0 0 0 4px rgba(196,122,58,0.18); }
-.journey-era[data-stratum="granite"] .journey-era__marker { border-color: #4a5566; box-shadow: 0 0 0 4px rgba(74,85,102,0.18); }
-.journey-era[data-stratum="crystal"] .journey-era__marker { border-color: #1e7b65; box-shadow: 0 0 0 6px rgba(30,123,101,0.22); }
-
-.journey-era__year { font-size: 0.6rem; letter-spacing: 0.08em; color: var(--survey-text); display: block; margin-bottom: 0.1rem; }
-.journey-era__tag { font-size: 0.58rem; letter-spacing: 0.12em; color: var(--ink-faint); text-transform: uppercase; display: block; margin-bottom: 0.4rem; }
-.journey-era__card h3 { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-bottom: 0.3rem; }
-.journey-era__card p { font-size: 0.65rem; line-height: 1.5; color: var(--ink-soft); margin-bottom: 0.5rem; }
-.journey-era__minerals { display: flex; flex-wrap: wrap; gap: 0.25rem; justify-content: center; }
-.journey-era__minerals span { font-family: var(--font-mono); font-size: 0.58rem; padding: 0.15rem 0.35rem; border: 1px solid var(--ink-12); border-radius: 3px; color: var(--ink-faint); }
-
-.journey-seismic {
-  width: 100%; height: 50px;
-  margin-top: 0.5rem;
-  opacity: 0.6;
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* CAPABILITIES — EVIDENCE-BOUND CORE-SAMPLE LOG             */
-/* ═══════════════════════════════════════════════════════════ */
-
-.capability-log {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  list-style: none; /* real <ul> now (was div[role=list]); flex already suppresses markers, this is belt-and-braces for the no-flex/print path */
-}
-
-.capability-log__note {
-  font-size: 0.64rem;
-  letter-spacing: 0.03em;
-  color: var(--ink-faint);
-  text-align: center;
-  max-width: 52ch;
-  margin: -0.4rem auto 1.7rem;
-}
-
-.capability {
-  position: relative;
-  display: grid;
-  grid-template-columns: 3rem 1fr;
-  gap: 1.1rem;
-  padding: 1.25rem 0.6rem 1.4rem;
-  border-top: 1px solid var(--ink-13);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease;
-  outline: none;
-  /* per-domain accent */
-  --cap: var(--survey);
-}
-html.can-depth-drill .capability { opacity: 0; transform: translateY(16px); }
-.capability:last-child { border-bottom: 1px solid var(--ink-13); }
-.capability.is-active { opacity: 1; transform: none; transition: opacity 0.42s ease, transform 0.42s var(--ease-expo); }
-
-.capability--perception { --cap: var(--cap-perception); }   /* terracotta */
-.capability--generation { --cap: var(--cap-generation); }   /* gold */
-.capability--infra      { --cap: var(--cap-infra); }         /* datum teal-blue */
-.capability--agents     { --cap: var(--cap-agents); }        /* sage */
-
-/* The three derived accents. These must be declared HERE, not on :root —
-   a var() in a custom-property declaration resolves against the element that
-   declares it, and --cap only exists on .capability. Declaring them at :root
-   made them permanently invalid. Browsers without oklch/color-mix keep the
-   literal terracotta fallbacks from the base :root block. */
-@supports (color: oklch(50% 0.1 50)) {
-  .capability {
-    --cap-fill: color-mix(in oklch, var(--cap) 7%, transparent);
-    --cap-glow: color-mix(in oklch, var(--cap) 60%, transparent);
-    --cap-border: color-mix(in oklch, var(--cap) 55%, transparent);
-  }
-}
-
-.capability:hover,
-.capability:focus-visible {
-  background: var(--cap-fill);
-  box-shadow: inset 3px 0 0 var(--cap);
-}
-
-/* Index rail — core-sample readout */
-.capability__index {
-  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  padding-top: 0.45rem;
-  color: var(--ink-faint);
-  font-size: 0.7rem; letter-spacing: 0.04em;
-}
-.capability__index::after {
-  content: "";
-  width: 8px; height: 8px;
-  border: 1.5px solid var(--cap);
-  transform: rotate(45deg);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease;
-}
-.capability:hover .capability__index::after,
-.capability:focus-visible .capability__index::after {
-  background: var(--cap);
-  box-shadow: 0 0 12px var(--cap-glow);
-}
-
-.capability__head {
-  display: flex; flex-wrap: wrap; align-items: baseline;
-  gap: 0.35rem 1rem; margin-bottom: 0.55rem;
-}
-.capability__domain {
-  font-family: var(--font-body);
-  font-weight: 600; font-size: 1.35rem;
-  text-transform: uppercase; letter-spacing: -0.02em;
-  line-height: 1; color: var(--ink); margin: 0;
-}
-.capability__proof {
-  font-family: var(--font-mono);
-  font-size: 0.62rem; letter-spacing: 0.03em;
-  color: var(--survey-text);
-  text-decoration: none;
-  border-bottom: 1px dotted var(--survey-dotted);
-  padding-bottom: 1px;
-  transition: transform var(--dur-press) var(--ease-out), color 0.2s ease, border-color 0.2s ease;
-}
-.capability__proof:hover { color: var(--survey); border-bottom-color: var(--survey); }
-
-.capability__line {
-  font-size: 0.92rem; line-height: 1.65; color: var(--ink-soft);
-  max-width: 58ch; margin-bottom: 0.9rem;
-}
-
-.capability__tools {
-  display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none;
-}
-.capability__tools li {
-  font-family: var(--font-mono);
-  font-size: 0.58rem; letter-spacing: 0.04em; text-transform: uppercase;
-  padding: 0.32rem 0.58rem; border-radius: 4px;
-  border: 1px solid var(--ink-14);
-  background: rgba(247, 244, 238, 0.7);
-  color: var(--ink-soft);
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-html.can-depth-drill .capability__tools li { opacity: 0; }
-.capability.is-active .capability__tools li { opacity: 1; }
-.capability:hover .capability__tools li,
-.capability:focus-visible .capability__tools li {
-  border-color: var(--cap-border);
-  color: var(--ink);
-}
-
-@media (max-width: 600px) {
-  .capability { grid-template-columns: 2.2rem 1fr; gap: 0.85rem; padding: 1.1rem 0.2rem 1.25rem; }
-  .capability__domain { font-size: 1.2rem; }
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* PROOF — CINEMATIC STAT CARDS                               */
-/* ═══════════════════════════════════════════════════════════ */
-
-.stat-cluster {
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  max-width: 700px;
-  margin: 0 auto 2rem;
-}
-
-.stat-card {
-  position: relative;
-  width: 200px;
-  border-radius: 12px;
-  border: 1px solid var(--ink-12);
-  overflow: hidden;
-  box-shadow: 0 20px 50px var(--ink-10);
-}
-html.can-depth-drill .stat-card { opacity: 0; transform: translateY(30px); }
-.stat-card.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.5s ease, transform 0.5s var(--ease-expo);
-}
-@media (hover: hover) and (pointer: fine) {
-  .stat-card:hover {
-    box-shadow: 0 24px 64px var(--ink-16);
-    transform: translateY(-3px);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-}
-
-.stat-card__texture {
-  position: absolute; inset: 0;
-  opacity: 0.08;
-}
-.stat-card:nth-child(1) .stat-card__texture { background: linear-gradient(135deg, #d4b896, #c4a67a); }
-.stat-card:nth-child(2) .stat-card__texture { background: linear-gradient(135deg, #5a6d82, #3d5166); }
-.stat-card:nth-child(3) .stat-card__texture { background: linear-gradient(135deg, #1a6b55, #28937a); }
-
-.stat-card__inner {
-  position: relative; z-index: 1;
-  padding: 2rem 1.5rem 1.5rem;
-  display: flex; flex-direction: column; align-items: center;
-  background: rgba(244, 240, 232, 0.8);
-  height: 100%;
-}
-
-.stat-card__value {
-  font-size: 4rem; font-weight: 700; line-height: 1;
-  color: var(--ink);
-  display: flex; align-items: baseline; gap: 0.1em;
-  margin-bottom: 0.5rem;
-}
-.stat-card__suffix { font-size: 2rem; }
-.stat-card__label { font-size: 0.58rem; letter-spacing: 0.12em; color: var(--ink-faint); text-transform: uppercase; margin-bottom: 1rem; }
-
-.stat-card__bar {
-  width: 100%; height: 3px;
-  background: var(--ink-08);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.stat-card__bar-fill {
-  height: 100%; border-radius: 999px;
-  transform-origin: left;
-  transition: transform 1s var(--ease-expo);
-}
-html.can-depth-drill .stat-card__bar-fill { transform: scaleX(0); }
-.stat-card:nth-child(1) .stat-card__bar-fill { background: linear-gradient(90deg, var(--survey), #e87428); }
-.stat-card:nth-child(2) .stat-card__bar-fill { background: linear-gradient(90deg, #5a6d82, #3d5166); }
-.stat-card:nth-child(3) .stat-card__bar-fill { background: linear-gradient(90deg, var(--validated), #1a9078); }
-.stat-card.is-filled .stat-card__bar-fill { transform: scaleX(1); }
-
-/* ═══════════════════════════════════════════════════════════ */
-/* CONTACT — GHAT CARD                                        */
-/* ═══════════════════════════════════════════════════════════ */
-
-#contact {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-
-/* ── The card itself — image is the background ── */
-.contact-card {
-  position: relative;
-  width: 100%;
-  max-width: 1280px;
-  /* Capped against the viewport, not a flat 540px. #contact has no
-     .stratum__inner to scroll and .strata clips overflow, so on a short
-     desktop window (can-depth-drill allows down to 480px tall) a rigid 540px
-     card plus its margins simply lost its top and bottom edges with no way to
-     recover them — 12px top / 8px bottom already gone at 520px. The card is a
-     flex column with space-between, so it absorbs the reduction gracefully. */
-  min-height: min(540px, calc(100dvh - 2 * clamp(1.2rem, 3vw, 2.5rem)));
-  margin: clamp(1.2rem, 3vw, 2.5rem);
-  padding: clamp(2.2rem, 4vw, 3.5rem);
-  border-radius: 20px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: url('../img/footer-1920.jpg') center bottom / cover no-repeat;
-  /* Perf: was image-set(...) 2x → footer.jpg (1.8 MB). The 1920px source is
-     already high enough resolution to look sharp scaled down on retina
-     displays at this card's size — dropped the oversized 2x layer rather
-     than shipping a second multi-megabyte asset. #contact is the last
-     stratum, so script.js prefetches the image when the section approaches;
-     until then the fetch happens at CSS parse. */
-  background-image: image-set(
-    url('../img/footer-1920.webp') type('image/webp') 1x,
-    url('../img/footer-1920.jpg') type('image/jpeg') 1x
-  );
-  background-position: center bottom;
-  background-size: cover;
-  background-repeat: no-repeat;
-  box-shadow:
-    0 12px 48px rgba(74, 55, 40, 0.12),
-    0 2px 8px rgba(74, 55, 40, 0.06);
-}
-
-/* ── Corner dot decorations (like the reference) ── */
-.contact-card__dot {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(74, 55, 40, 0.18);
-  border: 1.5px solid rgba(74, 55, 40, 0.25);
-  z-index: 3;
-}
-.contact-card__dot--tl { top: 14px; left: 14px; }
-.contact-card__dot--tr { top: 14px; right: 14px; }
-.contact-card__dot--bl { bottom: 14px; left: 14px; }
-.contact-card__dot--br { bottom: 14px; right: 14px; }
-
-
-
-/* ── Top row: title+email left, copyright right ── */
-.contact-card__top {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.5rem;
-}
-
-.contact-card__top-left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.contact-card__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6vw, 3.8rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--heading-primary);
-  text-shadow: 0 1px 8px rgba(240, 234, 214, 0.6);
-  letter-spacing: -0.02em;
-  -webkit-text-stroke: 1.5px currentColor;
-}
-
-.contact-card__email {
-  display: inline-block;
-  font-size: 0.82rem;
-  color: var(--survey-text);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: transform var(--dur-press) var(--ease-out), color 0.25s ease, border-color 0.25s ease;
-  min-height: 44px;
-  line-height: 44px;
-}
-
-.contact-card__email:hover {
-  color: var(--survey);
-  border-bottom-color: var(--survey);
-}
-
-.contact-card__top-right {
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-  opacity: 0.7;
-  white-space: nowrap;
-  padding-top: 0.3rem;
-}
-
-/* ── Bottom row: lead left, socials right ── */
-.contact-card__bottom {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.5rem;
-  margin-top: auto;
-}
-
-.contact-card__lead {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  max-width: 38ch;
-  margin: 0;
-  text-shadow: 0 1px 6px rgba(240, 234, 214, 0.7);
-}
-
-/* ── Social links ── */
-.contact-card__socials {
-  display: flex;
-  gap: 1.2rem;
-  align-items: flex-end;
-}
-
-.contact-card__socials a {
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  text-decoration: none;
-  transition: transform var(--dur-press) var(--ease-out), color 0.25s ease;
-  white-space: nowrap;
-  text-shadow: 0 1px 6px rgba(240, 234, 214, 0.7);
-}
-
-.contact-card__socials a:hover {
-  color: var(--survey);
-}
-
-
-/* ═══════════════════════════════════════════════════════════ */
-/* TRANSITION LAYER                                           */
-/* ═══════════════════════════════════════════════════════════ */
-
-.transition-layer {
-  position: fixed; inset: 0;
-  z-index: 45;
-  pointer-events: none;
-  opacity: 0;
-  /* Perf: at rest the layer holds a full-screen fixed element — take it out
-     of the visibility tree (the transition engine toggles it back). */
-  visibility: hidden;
-  overflow: hidden;
-}
-.transition-fx {
-  position: absolute; inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-.transition-cracks {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-}
-.crack-path {
-  fill: none;
-  stroke: var(--survey);
-  stroke-width: 2;
-  stroke-dasharray: 3000;
-  stroke-dashoffset: 3000;
-  opacity: 0.6;
-}
-.transition-glitch {
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    var(--ink-04) 2px,
-    var(--ink-04) 4px
-  );
-  opacity: 0;
-  z-index: 2;
-}
-.transition-label {
-  position: absolute; bottom: 4rem; left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.6rem; letter-spacing: 0.18em; color: var(--survey);
-  opacity: 0; white-space: nowrap;
-  z-index: 3;
-}
-.transition-label .char {
-  display: inline-block;
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* MOBILE                                                     */
-/* ═══════════════════════════════════════════════════════════ */
-
-/* Mobile flow layer. The body class is still set by JS, but core layout works without it. */
-@media (max-width: 767px) {
-  body {
-    overflow-x: hidden;
-  }
-
-  /* Perf: in document flow, off-screen strata don't need layout/paint. The
-     fixed-strata drill (html.can-depth-drill .strata) is excluded because it
-     has no document flow — but the same rule applies to touch tablets and
-     reduced-motion desktops, which also run flow layout. content-visibility
-     skips render work until each section approaches the viewport; the `auto`
-     intrinsic size remembers the real size after first render so anchors and
-     scroll positions stay stable. Browsers without content-visibility just
-     ignore it. */
-  html:not(.can-depth-drill) .stratum {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 100vh;
-  }
-  html:not(.can-depth-drill) .stratum__window {
-    contain: layout style;
-  }
-
-  .scroll-spacer {
-    height: 0 !important;
-  }
-
-  .strata {
-    position: relative;
-    inset: auto;
-    overflow: visible;
-    perspective: none;
-    pointer-events: auto;
-    padding: 0.25rem 0 2.5rem;
-  }
-
-  .stratum {
-    position: relative;
-    inset: auto;
-    min-height: auto;
-    opacity: 1 !important;
-    transform: none !important;
-    pointer-events: auto;
-    padding: 0.85rem clamp(0.85rem, 3.5vw, 1.25rem);
-    background: transparent !important;
-  }
-
-  #hero {
-    padding-top: calc(clamp(0.75rem, 2vh, 1.25rem) + env(safe-area-inset-top, 0px));
-    padding-bottom: 0.75rem;
-  }
-
-  #contact {
-    padding-bottom: max(clamp(2rem, 5vh, 3.5rem), calc(env(safe-area-inset-bottom, 0px) + 2rem));
-  }
-
-  /* ── Physical Specimen Slab Cards on Mobile ── */
-  .stratum__window {
-    background: var(--paper);
-    background-image: radial-gradient(var(--ink-14) 0.75px, transparent 0.75px);
-    background-size: 16px 16px;
-    border: 1px solid var(--cream-55);
-    border-radius: 14px;
-    box-shadow:
-      0 0 0 1px var(--ink-06),
-      0 8px 30px -4px rgba(26, 43, 60, 0.09),
-      inset 0 1px 0 var(--white-60);
-    max-height: none;
-    overflow: hidden;
-    padding: clamp(1.15rem, 4vw, 1.6rem);
-    /* Perf: keep layout/style containment on the mobile slab (desktop windows
-       already carry `contain: layout style`); the old `contain: none` reset
-       disabled it exactly where document flow makes it useful. The JS-injected
-       gallery/lightbox scroll boxes inside are still uncontained. */
-    contain: layout style;
-    position: relative;
-  }
-
-  .stratum--dark .stratum__window {
-    background: #121A26;
-    background-image: radial-gradient(rgba(244, 240, 232, 0.08) 0.75px, transparent 0.75px);
-    background-size: 16px 16px;
-    border: 1px solid var(--cream-16);
-    box-shadow:
-      0 0 0 1px var(--cream-04),
-      0 12px 36px -4px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 var(--cream-12);
-  }
-
-  /* R1 — atmosphere parity: on tier-med/high phones the slabs go
-     translucent (same paper-82 / dark-bg alphas as the desktop drill's
-     windows) so the neural background and fog drift through like on PC.
-     tier-low stays fully opaque — alpha compositing only, no
-     backdrop-filter (the costly part on phones). background-color
-     longhand so the dot-grid background-image above is preserved. */
-  html:not(.tier-low) .stratum__window {
-    background-color: var(--paper-82);
-  }
-  html:not(.tier-low) .stratum--dark .stratum__window {
-    background-color: var(--dark-bg);
-  }
-
-  .stratum__window::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    /* Each stratum's discipline color on the one existing accent strip —
-       the mobile counterpart of the desktop's full atmospheric shift. */
-    background: linear-gradient(90deg, var(--strata-accent, var(--survey)) 0%, transparent 60%);
-    opacity: 0.65;
-    border-radius: 14px 14px 0 0;
-    z-index: 2;
-  }
-
-  .stratum--dark .stratum__window::before {
-    /* Dark strata use their bright variant so the strip reads on navy. */
-    background: linear-gradient(90deg, var(--strata-accent-bright, var(--strata-accent, var(--survey))) 0%, transparent 60%);
-    opacity: 0.6;
-  }
-
-  .stratum__window::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 14px;
-    background: transparent;
-    pointer-events: none;
-    box-shadow:
-      inset 8px 8px 0 -6px var(--survey),
-      inset -8px -8px 0 -6px var(--survey);
-    opacity: 0.35;
-    z-index: 2;
-  }
-
-  .stratum__inner,
-  #hero .stratum__inner {
-    flex: none;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .hero__char {
-    font-size: clamp(2.4rem, 14vw, 3.4rem);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    -webkit-text-stroke: 1px currentColor;
-  }
-
-  .hero__tagline {
-    font-size: clamp(1.02rem, 4.2vw, 1.15rem);
-    line-height: 1.6;
-    max-width: 34ch;
-  }
-
-  /* ── Multi-step Visual Apparatus & Architecture (stacked, R3) ──
-     The dual-mode tab bar is gone; apparatus and architecture now render
-     one above the other — both visible, no swipe, no hidden pane — the
-     same "both in the grid" intent as the desktop drill. */
-  #perception .stratum__visual,
-  #training .stratum__visual,
-  #infrastructure .stratum__visual,
-  #interface .stratum__visual {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  #perception .stratum__visual > .aerial-stage,
-  #perception .stratum__visual > .arch-figure,
-  #training .stratum__visual > .seam-stage,
-  #training .stratum__visual > .arch-figure,
-  #infrastructure .stratum__visual > .pipeline,
-  #infrastructure .stratum__visual > .arch-figure,
-  #interface .stratum__visual > .terminal,
-  #interface .stratum__visual > .arch-figure {
-    flex: none;
-    width: 100%;
-  }
-
-  #perception .stratum__visual > .arch-figure,
-  #training .stratum__visual > .arch-figure,
-  #infrastructure .stratum__visual > .arch-figure,
-  #interface .stratum__visual > .arch-figure {
-    margin-top: 0;
-  }
-
-  /* Discipline background accents on mobile */
-  #perception { background: transparent; }
-  #training { background: transparent; }
-  #infrastructure { background: transparent; }
-  #interface { background: transparent; }
-  #journey { background: transparent; }
-  #skills { background: transparent; }
-  #proof { background: transparent; }
-
-  .stratum__grid,
-  .stratum__grid--reverse {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.2rem, 4.5vw, 1.6rem);
-  }
-
-  .stratum__grid .stratum__copy,
-  .stratum__grid--reverse .stratum__copy {
-    order: 1;
-  }
-
-  .stratum__grid .stratum__visual,
-  .stratum__grid--reverse .stratum__visual {
-    order: 2;
-    width: 100%;
-  }
-
-  .stratum__copy {
-    max-width: none;
-    padding-top: 0.35rem;
-  }
-
-  .stratum__title {
-    font-size: clamp(1.6rem, 8vw, 2.1rem);
-    line-height: 1;
-    margin-bottom: 0.85rem;
-    letter-spacing: -0.02em;
-  }
-
-  .stratum__desc {
-    font-size: 0.96rem;
-    line-height: 1.62;
-    max-width: 38ch;
-  }
-
-  .stratum__tags {
-    gap: 0.4rem;
-    margin-bottom: 1rem;
-  }
-
-  .stratum__link {
-    min-height: 44px;
-    align-items: center;
-  }
-
-  .aerial-stage {
-    max-height: none;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    min-height: 200px;
-  }
-
-  .seam-stage {
-    height: auto;
-    aspect-ratio: 4 / 2.6;
-    min-height: 180px;
-  }
-
-  .arch-figure {
-    margin-top: 0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--paper-58);
-    border: 1px solid var(--ink-10);
-    padding: 0.5rem;
-  }
-  .stratum--dark .arch-figure {
-    background: rgba(18, 26, 38, 0.85);
-    border-color: var(--cream-10);
-  }
-
-  .arch-figure img {
-    width: 100%;
-    height: auto;
-    max-height: 240px;
-    object-fit: contain;
-    display: block;
-    border-radius: 4px;
-  }
-
-  .arch-figure figcaption {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.45;
-    font-size: 0.56rem;
-    margin-top: 0.45rem;
-    padding: 0 0.25rem;
-  }
-
-  /* ── PixelQueue Compact Pipeline Grid on Mobile ── */
-  .pipeline {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .pipe-card {
-    min-height: auto;
-    padding: 0.65rem 0.6rem;
-    border-radius: 6px;
-  }
-
-  .pipe-connector {
-    display: none;
-  }
-
-  .pipe-card__route,
-  .pipe-card__json,
-  .pipe-card__status,
-  .pipe-table {
-    overflow-wrap: anywhere;
-  }
-
-  .pipe-card__route,
-  .pipe-card__json,
-  .pipe-card__status {
-    font-size: 0.55rem;
-  }
-
-  .terminal {
-    max-width: 100%;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .terminal__body {
-    padding: 0.85rem;
-    font-size: clamp(0.62rem, 2.8vw, 0.72rem);
-    line-height: 1.72;
-    min-height: 190px;
-  }
-
-  .tline {
-    overflow-wrap: anywhere;
-    word-break: normal;
-  }
-
-  .terminal__title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* ── Journey Geological Timeline & Seismic Wave ── */
-  .journey-timeline {
-    width: 100%;
-    max-width: 100%;
-    padding: 0.25rem 0 0;
-  }
-
-  .journey-seismic {
-    display: block;
-    width: 100%;
-    height: 36px;
-    margin: 0.5rem 0 1.1rem;
-  }
-  .journey-seismic svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .journey-track {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
-    padding: 0;
-  }
-
-  .journey-track::before {
-    top: 0.6rem;
-    bottom: 0.6rem;
-    left: 0.5rem;
-    right: auto;
-    width: 2px;
-    height: auto;
-    background: linear-gradient(180deg, var(--survey), var(--validated));
-  }
-
-  .journey-era {
-    display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: start;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .journey-era__marker {
-    width: 13px;
-    height: 13px;
-    margin: 0.25rem 0 0;
-  }
-
-  .journey-era__card {
-    max-width: none;
-    text-align: left;
-    padding: 0.85rem 0.9rem;
-    border-radius: 8px;
-    clip-path: none !important;
-  }
-
-  .journey-era__minerals {
-    justify-content: flex-start;
-  }
-
-  .capability-log__note {
-    margin-bottom: 1.1rem;
-    line-height: 1.5;
-  }
-
-  .capability__head {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-
-  .capability__proof {
-    overflow-wrap: anywhere;
-    line-height: 1.45;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .capability__line {
-    font-size: 0.9rem;
-    line-height: 1.58;
-  }
-
-  /* ── Proof Stat Cluster 2+1 Grid ── */
-  .stat-cluster {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    width: 100%;
-    margin-bottom: 0;
-  }
-
-  .stat-card {
-    width: 100%;
-    border-radius: 10px;
-  }
-  .stat-card:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-
-  .stat-card__inner {
-    padding: 1.15rem 0.9rem 0.9rem;
-  }
-
-  .stat-card__value {
-    font-size: clamp(2.2rem, 11vw, 2.8rem);
-  }
-
-  .stat-card__suffix {
-    font-size: 1.35rem;
-  }
-
-  /* ── Varanasi Ghat Contact Postcard on Mobile ── */
-  .contact-card {
-    min-height: 360px;
-    margin: 0;
-    padding: clamp(1.15rem, 4vw, 1.5rem);
-    padding-bottom: calc(1.35rem + env(safe-area-inset-bottom, 0px));
-    border-radius: 14px;
-    background-position: 40% bottom;
-  }
-
-  .contact-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(244, 240, 232, 0.82),
-      rgba(244, 240, 232, 0.52) 45%,
-      rgba(244, 240, 232, 0.75)
-    );
-    z-index: 1;
-    pointer-events: none;
-  }
-
-  .contact-card__email {
-    overflow-wrap: anywhere;
-    line-height: 1.35;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .contact-card__lead br {
-    display: none;
-  }
-
-  .contact-card__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    position: relative;
-    z-index: 2;
-    margin-top: auto;
-  }
-
-  .contact-card__socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-  }
-
-  .contact-card__socials a {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .transition-layer {
-    display: none !important;
-  }
-
-  .depth-gauge {
-    display: none !important;
-  }
-
-  .hero__scroll-cue {
-    display: none;
-  }
-
-  .fog-vignette {
-    /* Mobile: static vignette (no JS fog writes) — merged layer keeps the
-       grain and the fog gradient with the mobile gradient shape baked in. */
-    background-image:
-      var(--veil-grain, url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E")),
-      var(--veil-gradient, radial-gradient(ellipse at center, transparent 58%, rgba(240, 235, 224, 0.21) 100%));
-  }
-  html.tier-low .fog-vignette { display: none; }
-  html.touch-first #fluid-canvas { display: none; }
-
-  .journey-era,
-  .capability,
-  .stat-card,
-  .pipe-card,
-  .tline {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .capability .capability__tools li {
-    opacity: 1 !important;
-  }
-
-  .journey-era__card {
-    clip-path: none !important;
-  }
-
-  .stat-card__bar-fill {
-    transform: scaleX(1) !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════ */
-/* MOBILE MOTION & TACTILE INSTRUMENTS (mobile-motion.js)      */
-/* ═══════════════════════════════════════════════════════════ */
-
-/* ── Fullscreen Architecture SVG Lightbox Modal ── */
-.mm-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: env(safe-area-inset-top, 1rem) env(safe-area-inset-right, 1rem) env(safe-area-inset-bottom, 1rem) env(safe-area-inset-left, 1rem);
-  opacity: 0;
-  pointer-events: none;
-  /* Perf: while closed, keep the element out of the visibility tree so no
-     engine allocates a backdrop-filter backing store behind the opaque
-     overlay. */
-  visibility: hidden;
-  transition: opacity 0.28s ease;
-}
-.mm-lightbox.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-}
-.mm-lightbox__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 15, 24, 0.9);
-}
-.mm-lightbox__content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  width: min(94vw, 560px);
-  max-height: 88vh;
-  background: #141E2C;
-  border: 1px solid rgba(244, 240, 232, 0.18);
-  border-radius: 12px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  overflow: hidden;
-}
-.mm-lightbox__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgba(244, 240, 232, 0.12);
-  background: rgba(18, 26, 38, 0.9);
-}
-.mm-lightbox__title {
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  color: var(--validated-bright);
-}
-.mm-lightbox__close {
-  min-height: 38px;
-  min-width: 38px;
-  padding: 0 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
-  color: rgba(244, 240, 232, 0.75);
-  background: rgba(244, 240, 232, 0.08);
-  border: 1px solid rgba(244, 240, 232, 0.15);
-  border-radius: 4px;
-  cursor: pointer;
-}
-.mm-lightbox__close:active {
-  transform: scale(0.95);
-}
-.mm-lightbox__viewport {
-  flex: 1 1 auto;
-  overflow: auto;
-  padding: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: pan-x pan-y pinch-zoom;
-}
-.mm-lightbox__img {
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-  border-radius: 6px;
-}
-.mm-lightbox__caption {
-  padding: 0.65rem 1rem;
-  font-size: 0.56rem;
-  line-height: 1.45;
-  color: rgba(244, 240, 232, 0.65);
-  border-top: 1px solid rgba(244, 240, 232, 0.08);
-  background: rgba(18, 26, 38, 0.9);
-}
-
+  pointer-events: none; visibility: hidden; opacity: 0;
+}
+/* Share the final gutters while the hero is still in normal flow. If a
+   dependency fails, every chapter remains reachable by native scrolling. */
+@media screen {
+  html.depth-pending #hero { min-height: 100dvh; --panel: rgb(248 245 236 / .83); }
+  html.can-depth-drill .stratum, html.depth-pending #hero { padding: 3vh clamp(112px, 10vw, 180px); }
+}
+html.can-depth-drill .stratum.is-active { pointer-events: auto; visibility: visible; opacity: 1; }
+/* Tint only the surface. The lite renderer has larger shapes, so leave
+   more paper between them and the text in document flow. */
+.stratum { --panel: rgb(248 245 236 / .79); }
+html.can-depth-drill #hero { --panel: rgb(248 245 236 / .83); }
+.stratum--dark { --panel: rgb(21 37 56 / .80); }
+html.can-depth-drill .stratum--dark { background: rgb(11 22 32 / .34); }
+html:not(.can-depth-drill) .stratum { --panel: rgb(248 245 236 / .88); }
+html:not(.can-depth-drill) .stratum--dark { --panel: rgb(21 37 56 / .89); }
+.stratum__window, .hero-plate {
+  width: 100%; max-width: 1190px; position: relative; background-color: var(--panel);
+  border: 1px solid var(--rule); box-shadow: 0 20px 64px var(--ink-12);
+}
+.stratum__window { padding: var(--pad); display: flex; flex-direction: column; border-radius: 8px; }
+.stratum__inner { min-width: 0; width: 100%; }
+html.can-depth-drill .stratum__window { max-height: 92dvh; }
+html.can-depth-drill .stratum__inner { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.stratum__inner :is(h1,h2):focus, .contact-card h2:focus { outline: none; }
+.stratum__inner :is(a,button):focus-visible { outline-offset: -2px; }
+.stratum__label, .hero-plate__rail, .field-caption, .hero__role {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .105em;
+}
+.stratum__label {
+  display: flex; align-items: center; gap: .65rem; margin-bottom: clamp(18px,3vh,36px);
+  padding-bottom: 14px; border-bottom: 1px solid var(--rule); color: var(--ink-soft);
+}
+.stratum__sigil { width: 17px; height: 17px; color: var(--strata-accent-bright,var(--strata-accent)); }
+.stratum__title, .contact-card__title {
+  font: 400 clamp(2.1rem,3.7vw,3rem)/1.04 var(--font-display); letter-spacing: -.045em;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.heading-accent { color: var(--heading-accent); }
+.stratum__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5.5fr); align-items: center; gap: clamp(24px,4vw,72px); }
+.stratum__grid--reverse { grid-template-columns: minmax(0, 5.5fr) minmax(0, 4fr); }
+.stratum__grid--reverse .stratum__visual { grid-area: 1 / 1; }
+.stratum__id { margin-top: 10px; font-size: 1.125rem; font-weight: 600; }
+.stratum__desc { font-size: clamp(1rem,1.18vw,1.125rem); line-height: 1.58; color: var(--ink-soft); margin: 1.1rem 0 1.35rem; max-width: 45ch; text-wrap: pretty; }
+.stratum__links, .arch-figure, .stratum__link, .arch-figure a { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.stratum__link, .arch-figure a, .hero-plate__rail a, .hero-manifest__badge {
+  min-height: 44px; text-decoration: none; font-size: .95rem; font-weight: 600; gap: .55rem;
+  transition: color var(--dur-press), background-color var(--dur-press), transform var(--dur-press) var(--ease-out);
+}
+.stratum__links { gap: 1.25rem; }
+.stratum__link:first-child { background: var(--ink); color: var(--sheet); padding: .55rem 1.05rem; border-radius: 4px; }
+.stratum--dark .stratum__link:first-child { background: var(--validated-bright); color: var(--sheet); }
+.stratum__link:first-child:hover { transform: translateY(-2px); }
+.stratum__link:first-child:focus-visible { outline: 3px solid var(--survey); }
+.arch-figure { margin-top: 12px; border-top: 1px solid var(--rule); justify-content: space-between; flex-wrap: nowrap; gap: 1.5rem; padding: 10px 0 0; }
+.arch-figure a { flex: none; color: var(--survey-text); }
+.arch-figure a:hover, .stratum__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.stratum--dark a:not(.stratum__link:first-child):hover, .stratum--dark .arch-figure a { color: var(--validated-bright); }
+.arch-figure figcaption { font-size: .85rem; line-height: 1.45; color: var(--ink-soft); }
+
+/* Gauge: reserve the margin for the active name, not a second navigation. */
+.depth-gauge { right: 14px; gap: 10px; height: min(75vh, 530px); max-height: none; }
+.depth-gauge__labels { position: relative; height: 100%; width: 100px; }
+.depth-gauge__label {
+  position: absolute; top: 0; left: 0; transform: translateY(-50%); cursor: pointer;
+  font: .75rem/1.1 var(--font-mono); color: var(--ink-soft); padding: 8px 4px;
+}
+.depth-gauge__label:is(.is-active,:hover,:focus-visible) { font-size: 0; color: var(--survey-text); }
+.depth-gauge__label:is(.is-active,:hover,:focus-visible)::before { content: attr(data-label); font: 600 .875rem/1.15 var(--font-body); }
+body.is-dark .depth-gauge__label { color: var(--dark-ink); }
+body.is-dark .depth-gauge__label:is(.is-active,:hover,:focus-visible) { color: var(--validated-bright); }
+@media (min-width:1024px) and (max-width:1350px) {
+  html.can-depth-drill .stratum, html.depth-pending #hero { padding-inline: 4vw 145px; }
+}
+@media (max-width:1023px) {
+  html.can-depth-drill .stratum, html.depth-pending #hero { padding-inline: 4vw 48px; }
+}
+
+/* One paper register beside one live instrument. */
+.hero-layout { position:relative; max-width: 1210px; padding: 8px; margin: 0 auto; }
+html.can-depth-drill .hero-layout { max-height: 94dvh; }
+.hero-plate__rail { display: flex; align-items: center; justify-content: space-between; padding: .25rem 2.2rem; border-bottom: 1px solid var(--rule); }
+.wordmark { display: inline-flex; align-items: center; gap: .7rem; }
+.wordmark span { font: 1.7rem/1 var(--font-body); color: var(--survey); }
+.hero-plate__rail a { display: inline-flex; align-items: center; font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
+.hero-plate__rail a span { font-size: 1.2rem; color: var(--survey-text); }
+.hero-plate__body { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0,1fr); }
+/* One reading order: introduction, field, projects. On wide screens the
+   field occupies both rows, leaving the two text blocks in one column. */
+.hero__left, .hero__projects { padding-inline: clamp(23px,3vw,52px); }
+.hero__left { padding-top: clamp(24px,4.5vh,54px); }
+.hero__projects { padding-bottom: clamp(16px,3vh,32px); }
+.hero__right { grid-area: 1 / 2 / 3 / 3; }
+.hero__index-label { display:none; }
+.hero__name { font: 400 clamp(3.8rem,min(7.6vw,11vh),7.35rem)/.89 var(--font-display); letter-spacing: -.065em; margin-left: -.045em; }
+.hero__word { display: flex; }
+.hero__char { display: block; -webkit-text-stroke: .018em currentColor; }
+.hero__word--accent { color: var(--survey); }
+.hero__role { margin: 1rem 0 .75rem; font-size: .9rem; color: var(--hero-role); }
+.hero__tagline { font-weight: 500; font-size: clamp(1.13rem,1.5vw,1.45rem); line-height: 1.38; letter-spacing: -.015em; max-width: 35ch; text-wrap: pretty; }
+.hero-manifest { list-style: none; margin-top: clamp(16px,3vh,32px); }
+.hero-manifest__row { display: flex; align-items: center; gap: 1rem; border-top: 1px solid var(--rule); }
+.hero-manifest__jump, .hero-manifest__badge { display: flex; align-items: center; text-decoration: none; min-height: 46px; }
+.hero-manifest__jump { flex: 1; gap: .85rem; }
+.hero-manifest__code { font-size: .75rem; color: var(--survey-text); }
+.hero-manifest__name { font-weight: 600; font-size: 1rem; }
+.hero-manifest__detail { margin-left: auto; color: var(--ink-soft); font-size: .85rem; }
+.hero-manifest__badge { color: var(--validated); justify-content: flex-end; min-width: 68px; font-size: .9rem; }
+.hero-manifest__badge span, .hero-manifest__name { transition: transform .24s var(--ease-out); }
+.hero-manifest__jump:is(:hover,:focus-visible) .hero-manifest__name { transform: translateX(4px); }
+.hero-manifest__badge:hover span { transform: translate(2px,-2px); }
+.hero__right { display: flex; min-width: 0; }
+.field-caption { position:absolute; inset: auto 0 0; z-index:4; display:flex; justify-content:space-between; padding: 2.5rem 1.3rem 1rem; color: #f8f5ec; background: linear-gradient(transparent,#0c1723e6); pointer-events:none; }
+.field-caption span { color: #efaa79; }
+@media (max-width:1199px), (max-height:650px) { .hero-manifest__detail { display: none; } }
+@media (max-height:700px) and (min-width:768px) {
+  .hero__name { font-size: clamp(3rem,9vh,4.5rem); }
+  .hero__role { margin: 8px 0; }
+  .hero__left { padding-top: 16px; }
+  .hero__projects { padding-bottom: 8px; }
+  .hero-manifest { margin-top: 12px; }
+  .hero-manifest__jump, .hero-manifest__badge { min-height: 40px; }
+  .stratum__window { padding-block: 20px; }
+}
+
+/* Square source. The inset takes the same 25% square at (36%, 46%) in all layouts. */
+.aerial-stage { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; align-items: center; }
+.aerial-stage__map, .aerial-stage__detail { position: relative; aspect-ratio: 1; overflow: hidden; }
+.aerial-stage img { width: 100%; height: 100%; object-fit: cover; }
+.aerial-stage__map picture { position: absolute; inset: 0; }
+.aerial-stage__roi { position:absolute; left:36%; top:46%; width:25%; height:25%; border: 2px solid #fff4bc; box-shadow: 0 0 0 1px #172535, 0 0 0 100vmax #07192468; }
+.aerial-stage__detail picture { position:absolute; width:400%; height:400%; left:-144%; top:-184%; }
+.aerial-stage__detail img { transform-origin:48.5% 58.5%; }
+.aerial-stage__detail { border: 2px solid var(--survey); }
+.aerial-stage figcaption, .example-caption { grid-column: 1/-1; font-size: .875rem; color: var(--ink-soft); line-height: 1.45; }
 /* ── Mobile Mini Depth Rod on Right Rail ── */
 .mm-depth-rod {
   position: fixed;
@@ -3041,7 +873,7 @@ body.is-dark .mm-depth-rod__bead {
   top: 0;
   bottom: 0;
   right: 14px;
-  width: 24px;
+  width: 44px;
 }
 @media (max-width: 640px) {
   .mm-depth-rod__ticks { display: none; }
@@ -3062,66 +894,18 @@ body.is-dark .mm-depth-rod__bead {
   right: 0;
   transform: translateY(-50%);
   font-family: var(--font-mono);
-  font-size: 0.46rem;
+  font-size: .75rem;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
   cursor: pointer;
-  padding: 2px;
+  min-height: 44px; min-width:44px;
 }
 body.is-dark .mm-depth-tick {
-  color: rgba(244, 240, 232, 0.45);
+  color: var(--dark-ink);
 }
 .mm-depth-tick.is-active {
   color: var(--survey);
   font-weight: 700;
-}
-
-/* ── Mobile Floating Depth Pill (Tap to open Quick Jump) ── */
-.mm-depth {
-  position: fixed;
-  right: calc(0.75rem + env(safe-area-inset-right, 0px));
-  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  z-index: var(--z-hud);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.1rem;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--ink-14);
-  border-radius: 6px;
-  background: #F7F4EE;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  pointer-events: auto;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.35s ease, transform 0.35s var(--ease-out), background-color 0.2s ease;
-}
-.mm-depth:active {
-  transform: scale(0.96);
-}
-.mm-depth.is-visible {
-  opacity: 1;
-  transform: none;
-}
-.mm-depth__value {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--survey);
-}
-.mm-depth__label {
-  font-size: 0.52rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-body.is-dark .mm-depth {
-  background: #121A26;
-  border-color: var(--cream-16);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-}
-body.is-dark .mm-depth__label {
-  color: rgba(244, 240, 232, 0.6);
 }
 
 /* ── Stratum Quick-Jump Drawer ── */
@@ -3270,7 +1054,7 @@ html:not(.can-depth-drill) .journey-track.mm-line-pending::before {
 }
 html:not(.can-depth-drill) .journey-track.mm-line-grow::before {
   transform: scaleY(1);
-  transition: transform 0.9s var(--ease-expo);
+  transition: transform 0.75s var(--ease-expo);
 }
 
 /* The seismic polyline is authored stroke-dashoffset:1200 (fully hidden) so
@@ -3281,137 +1065,320 @@ html:not(.can-depth-drill) .journey-track.mm-line-grow::before {
    default only ever wins when no animator exists. */
 html:not(.can-depth-drill) .journey-seismic__line { stroke-dashoffset: 0; }
 
-/* Capability touch "sample" feedback — transient, JS-toggled, mirrors the
-   desktop hover treatment without making non-controls look like buttons. */
-.capability.mm-sampled .capability__tools li {
-  border-color: var(--cap-border);
-  color: var(--ink);
+/* Keep the jump control in a slim, predictable top band. */
+.mm-depth {
+  position:fixed; inset:0 0 auto; height:calc(44px + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 16px 0; display:flex; align-items:center; gap:12px;
+  border:0; border-bottom:1px solid var(--rule); background: var(--sheet); color:var(--ink);
+  z-index:var(--z-hud); font-size:.75rem; visibility:hidden; transform:translateY(-100%);
+  transition:transform .25s var(--ease-out),visibility .25s; cursor:pointer;
+}
+.mm-depth.is-visible { visibility:visible; transform:none; }
+.mm-depth__value { color:var(--survey-text); }
+.mm-depth::after { content:'Index  ☰'; margin-left:auto; font-weight:600; font-size:.9rem; }
+html:not(.can-depth-drill) { scroll-padding-top:calc(48px + env(safe-area-inset-top,0px)); }
+html:not(.can-depth-drill) .stratum { scroll-margin-top:0; }
+@media screen and (min-width:641px) { .flow-pending .stratum, .is-mobile-flow .stratum { padding-right: 78px; } }
+.mm-drawer .mm-drawer__close { min-height:44px; font-size:.8rem; }
+.mm-drawer :is(.mm-drawer__tag,.mm-drawer__depth,.mm-drawer__title) { font-size:.75rem; }
+.mm-drawer .mm-drawer__panel { max-height:90dvh; overflow:auto; }
+.mm-drawer .mm-drawer__link { font-size:1rem; }
+.mm-drawer__close { white-space:nowrap; }
+body.is-dark .mm-drawer :is(.mm-drawer__depth,.mm-drawer__title) { color:#ffba87; }
+body.is-dark .mm-drawer__tag { color:#bdc8cf; }
+body.is-dark .mm-drawer__sigil { color:var(--dark-ink) !important; }
+body.is-dark .mm-drawer__link.is-active { color:#93ddc7; }
+@media (max-width:360px) {
+  .mm-drawer__tag { display:none; }
+  .mm-drawer .mm-drawer__link { grid-template-columns:1rem 3.2rem 1fr; gap:8px; }
+}
+@media (min-width: 768px) and (max-width:1023px) {
+  .stratum__grid, .stratum__grid--reverse { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; }
+  .arch-figure { flex-direction: column; align-items: flex-start; gap: 0; }
+  .field-caption { font-size: .75rem; letter-spacing: 0; }
+  .hero-manifest__row { gap: .5rem; }
+  .hero-manifest__jump { gap: .45rem; }
+}
+@media (max-width:767px) {
+  :root { --pad: clamp(16px,5vw,30px); }
+  .stratum { padding: 10px 12px; }
+  .stratum__grid, .stratum__grid--reverse { display:flex; flex-direction:column; align-items:stretch; gap: 20px; }
+  .stratum__window { padding-block: 22px; }
+  .stratum__title { font-size: clamp(1.8rem,8.2vw,2.5rem); }
+  .stratum__id { margin-top: 6px; font-size: 1rem; }
+  .stratum__desc { margin: .75rem 0; }
+  .arch-figure { flex-direction:column; align-items: flex-start; gap: 4px; padding-top: 4px; }
+  .arch-figure figcaption { line-height:1.55; }
+  .hero-plate__body { display:flex; flex-direction:column; }
+  .hero-plate__rail { padding: 0 var(--pad); }
+  .hero__left { padding: 25px var(--pad) 0; }
+  .hero__projects { padding: 0 var(--pad) 12px; }
+  .hero__right { order: 1; }
+  .hero__name { font-size:clamp(3rem,15vw,5.4rem); }
+  .hero__role { font-size:.8125rem; margin: 12px 0 10px; }
+  .hero__tagline { font-size:1.1rem; }
+  .hero-manifest__row { gap: .5rem; }
+  .hero-manifest__name { font-size:.94rem; }
+  .hero-manifest__jump { gap: .6rem; }
+  .hero-manifest__badge { font-size:.875rem; min-width:60px; gap:.25rem; }
+  .hero__image-wrap {
+    min-height: clamp(210px,31svh,320px);
+    background-size: auto 107%, cover;
+    background-position: center 100%, center;
+  }
+  .field-caption { letter-spacing: .015em; padding: 1.5rem .75rem .75rem; }
+  .hero-layout { padding: 5px; }
+  .survey-brackets { inset: 2px; }
+  .survey-brackets span { width:16px; height:16px; }
+  #hero { padding-top: max(14px,env(safe-area-inset-top)); }
+}
+@media (max-width:360px) {
+  .hero-manifest__code, .field-caption span { display:none; }
+  .hero-manifest__name { font-size: .9rem; }
+  .hero-plate__rail { letter-spacing: .025em; }
 }
 
-/* ═══════════════════════════════════════════════════════════ */
-/* REDUCED MOTION                                             */
-/* ═══════════════════════════════════════════════════════════ */
+/* Project specimens share a baseline, not a common card template. */
+.seam-stage { position:relative; --split:50%; background:var(--dark-bg-solid); }
+.seam-stage img { width:100%; height:auto; display:block; }
+.seam-original { position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--split)) 0 0); }
+.seam-handle { position:absolute; inset:0; pointer-events:none; }
+.seam-handle::before {
+  content:''; position:absolute; inset-block:0; left:clamp(1px,var(--split),100% - 1px);
+  width:2px; transform:translateX(-50%); background:white; box-shadow:0 0 3px var(--ink);
+}
+#compare { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y pinch-zoom; }
+#compare:not([hidden]) + .seam-handle::after {
+  content:'↔'; position:absolute; top:50%; left:clamp(22px,var(--split),100% - 22px); transform:translate(-50%,-50%);
+  background:var(--ink); color:white; border:2px solid; font:1.25rem/36px var(--font-body);
+  width:36px; text-align:center; border-radius:50%;
+}
+.seam-stage:has(:focus-visible) { outline:3px solid var(--validated-bright); outline-offset:4px; }
+.comparison figcaption { display:flex; justify-content:space-between; margin-top:10px; gap:4px; font-size:clamp(.75rem,1vw,.9rem); }
+.comparison figcaption span:nth-child(2) { color:var(--validated-bright); }
+#pipeline { container-type:inline-size; }
+.pipe-route { display:block; padding:1rem 0; font: .8125rem/1.65 var(--font-mono); overflow-wrap:anywhere; }
+.pipe-route strong { color:var(--survey-text); }
+.pipe-steps { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
+.pipe-card { background:rgb(232 225 209 / .74); position:relative; display:flex; flex-direction:column; gap:6px; padding:16px 10px; }
+.pipe-card .mono { color:var(--survey-text); font-size:.75rem; margin-bottom:1.5rem; }
+.pipe-card__status { font-size:.875rem; line-height:1.4; }
+.pipe-card:last-child { color:white; background:var(--validated); background:color-mix(in srgb, var(--validated) 95%, transparent); }
+.pipe-card:last-child .mono { color:white; }
+.job-mark { position:absolute; inset:0 0 auto; height:3px; background:var(--survey); transform-origin:left; }
+@container (max-width:500px) {
+  .pipe-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pipe-card .mono { margin:0; }
+  .pipe-card { padding:12px; }
+}
+.terminal { padding:clamp(16px,2vw,32px); background:rgb(9 22 36 / .84); color:var(--dark-ink); }
+.terminal figcaption, .tline { font: .8125rem/1.65 var(--font-mono); }
+.terminal figcaption { color:var(--ink-soft); padding-bottom:14px; border-bottom:1px solid var(--rule); font-size:.75rem; }
+.terminal code { margin:1.15rem 0; display:block; }
+.tline--route { color:#b8c9d8; }
+.tline--ok, .terminal code span { color:var(--validated-bright); }
+.tline--ok { margin-top:1.15rem; }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__scroll-cue, .hero__scroll-cue svg { animation: none; }
-  /* Both of these are `infinite` and were running regardless of the
-     preference — WCAG 2.2.2. The spinner freezes mid-arc and the terminal
-     caret stays solid, so both still read as "working"/"a prompt" without
-     perpetual motion. */
-  .spinner { animation: none !important; }
-  .tcursor { animation: none !important; opacity: 1; }
-  /* The plate renders already-drawn: no bracket draw-in, no rail/manifest
-     stagger. script.js also skips those beats — this is the CSS half, so the
-     resting state is correct even before (or without) JS. */
-  .survey-brackets span,
-  .hero-plate__cell,
-  .hero-manifest__row { opacity: 1 !important; transform: none !important; }
-  /* bg-webgl is already forced 'off' under reduced motion, so the develop
-     rule can't match — this is the belt-and-braces half. */
-  .hero-plate__paper { opacity: 1 !important; }
-  .loader { display: none; }
-  .tline, .journey-era, .capability, .stat-card, .pipe-card { opacity: 1 !important; transform: none !important; }
-  .capability .capability__tools li { opacity: 1 !important; }
-  .journey-era__card { clip-path: none !important; }
-  .stat-card__bar-fill { transform: scaleX(1) !important; }
+/* One native modal for mouse, keyboard and touch. The anchor remains usable without JS. */
+html.inspecting { overflow:hidden; }
+.inspector { width:min(96vw,1760px); max-width:100vw; max-height:96dvh; margin:auto; padding:clamp(12px,2vw,24px); border:0; color:var(--ink); background:var(--sheet); overscroll-behavior:contain; }
+.inspector::backdrop { background:#081422de; }
+.inspector form,.inspector__tools { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.inspector h2 { font:600 clamp(1rem,2vw,1.4rem)/1.3 var(--font-body); }
+.inspector button,.inspector a { display:inline-flex; align-items:center; min-height:44px; padding:0 6px; font:600 .95rem var(--font-body); color:var(--survey-text); background:none; border:none; cursor:pointer; white-space:nowrap; }
+.inspector__viewport { display:block; height:clamp(180px,calc(96dvh - 220px),78vh); margin:8px 0; overflow:auto; overscroll-behavior:contain; background:var(--paper); }
+.inspector__viewport img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; user-select:none; }
+.is-detail .inspector__viewport { display:block; cursor:grab; }
+.is-detail .inspector__viewport:active { cursor:grabbing; }
+.is-detail .inspector__viewport img { width:max(2160px,150%); height:auto; max-width:none; }
+#inspector-note { font-size:.95rem; max-width:85ch; }
+
+/* Survey line, compact decision index and dated references. */
+.journey-track { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); position:relative; margin-top:clamp(1.5rem,5vh,4rem); }
+.journey-bore { position:absolute; top:0; left:0; width:100%; height:24px; }
+.journey-bore__path { stroke-dasharray:1000; }
+.journey-era { position:relative; text-align:center; padding:0 8px; }
+.journey-era__marker { width:16px; height:16px; margin:4px auto 20px; border-radius:50%; border:3px solid var(--sheet); outline:1px solid var(--survey); background:var(--survey); }
+.journey-era__year { color:var(--survey-text); font-size:.875rem; }
+.journey-era h3,.capability h3 { font-size:clamp(1.05rem,1.4vw,1.3rem); margin:.55rem 0; line-height:1.2; }
+.journey-era p,.capability p { line-height:1.5; color:var(--ink-soft); }
+.journey-seismic { display:block; width:100%; height:42px; margin-top:2.5rem; opacity:.6; }
+.capability-log,.records { margin-top:clamp(18px,4vh,46px); list-style:none; }
+.capability,.record { display:grid; grid-template-columns: 26% 1fr auto; gap:1rem; align-items:center; border-top:1px solid var(--rule); padding:clamp(8px,1.65vh,20px) 0; }
+.record { grid-template-columns: 18% 1fr auto; }
+.record time { font-size:.8125rem; color:var(--ink-soft); }
+.capability a,.record a,.contact-card a { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; color:var(--survey-text); font-weight:600; text-decoration:none; }
+.capability a:hover,.record a:hover,.contact-card a:hover { text-decoration:underline; text-underline-offset:4px; }
+/* Put the river in the open space, with the tree opposite the copy. */
+.contact-card { isolation:isolate; }
+.contact-card::before {
+  content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  pointer-events:none; transform:scaleX(-1);
+  background:center bottom / cover no-repeat url('../img/footer-1920.jpg');
+  background-image:image-set(url('../img/footer-1920.webp') type('image/webp'),url('../img/footer-1920.jpg') type('image/jpeg'));
+  --art-mask:linear-gradient(90deg,#000 0% 39%,rgba(0,0,0,.22) 63%,transparent 98%);
+  -webkit-mask-image:var(--art-mask);
+  mask-image:var(--art-mask);
+}
+.contact-card__title { font-size:clamp(2.2rem,5vw,5rem); }
+.contact-card__lead { max-width:36ch; font-size:1.15rem; line-height:1.5; margin:1.25rem 0; }
+.contact-card .contact-card__email { display:block; width:fit-content; font-size:clamp(1rem,2vw,1.7rem); line-height:1.35; padding:.5rem 0; }
+.contact-card__socials { display:flex; gap:1.25rem; }
+.contact-card__bottom { margin-top:clamp(22px,7vh,80px); display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
+.contact-card__bottom a { padding:0 12px; border-radius:4px; background:var(--sheet); }
+@media (max-width:990px) {
+  .journey-track { display:block; margin:1.5rem 0 0; }
+  .journey-bore,.journey-seismic { display:none; }
+  .journey-era { text-align:left; padding:0 0 1rem 24px; }
+  .journey-era__marker { position:absolute; left:-8px; top:0; }
+  .journey-era h3 { display:inline; margin-left:.75rem; }
+  .journey-era p { margin-top:4px; }
+  .journey-track { margin-left:10px; }
+  .journey-track::before { content:''; position:absolute; inset:0 auto 0 0; border-left:1px solid var(--survey); }
+  .contact-card::before {
+    inset:auto 0 0; height:min(46vw, 100%);
+    --art-mask:linear-gradient(0deg,black 0 65%,transparent 100%);
+  }
+  .contact-card__bottom { margin-top:clamp(7rem,27vw,10rem); }
+  .contact-card__bottom small { background:var(--sheet); padding:4px; }
+}
+@media (max-width:767px) {
+  .capability,.record { display:block; padding:12px 0 4px; }
+  .record time { display:block; margin:4px 0 8px; }
+  .capability h3 { margin-top:0; }
+  .contact-card__bottom { gap:4px; }
+  .contact-card__bottom a { padding:0 4px; font-size:.9rem; }
+  .contact-card__lead { font-size:1rem; }
+  .contact-card__email { font-size:1.05rem; }
+  .inspector__viewport { height:min(42dvh,50vw); }
+  .is-detail .inspector__viewport img { width:1000px; }
+  .inspector.is-detail .inspector__viewport { height:max(180px,calc(92dvh - 240px)); }
+}
+/* Phone field notes — keep flow, never scale down a desktop scene. */
+@media screen and (max-width:640px) {
+  html:not(.can-depth-drill) .stratum { padding-block:20px; }
+  html:not(.can-depth-drill) #hero { padding-top:max(14px,env(safe-area-inset-top)); }
+  .stratum__window { padding-block:28px; }
+  .stratum__label { border:0; padding:0; margin-bottom:16px; }
+  body:has(> .mm-depth) .stratum__depth { display:none; }
+  .stratum__grid { gap:28px; }
+  .stratum__id { margin-top:10px; }
+  .stratum__desc { margin:16px 0 20px; }
+  .stratum__links { gap:12px 20px; }
+  .arch-figure { margin-top:24px; padding-top:10px; gap:10px; }
+  /* The inspector reads this caption. Keep it inline for native SVG links. */
+  html.has-inspector .arch-figure figcaption { display:none; }
+
+  .hero__left { padding-block:32px 26px; }
+  .hero__name { font-size:min(21vw,clamp(3rem,15vw,5.4rem)); }
+  .hero__role { margin-block:18px 12px; }
+  .hero__tagline { line-height:1.48; }
+  .hero__right { order:0; }
+  .hero__image-wrap { min-height:clamp(210px,66vw,320px); }
+  .hero__projects { padding-block:26px 14px; }
+  .hero__index-label {
+    display:block; font-size:.75rem; color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:.105em;
+  }
+  .hero-manifest { margin-top:14px; }
+  .hero-manifest__jump, .hero-manifest__badge { min-height:54px; }
+  .hero-manifest__name { font-size:1rem; overflow-wrap:anywhere; }
+  .hero-manifest__badge { font-size:.9375rem; }
+  .hero-plate__rail, .field-caption { flex-wrap:wrap; }
+  .hero__projects { container-type:inline-size; }
+  @container (max-width:14rem) {
+    .hero-manifest__row { flex-wrap:wrap; gap:0; padding-block:6px; }
+    .hero-manifest__jump { flex-basis:100%; }
+    .hero-manifest__badge { justify-content:flex-start; }
+    .hero-manifest__code { display:none; }
+  }
+
+  /* Let the specimen use more of the sheet without narrowing the prose. */
+  .project .stratum__window { padding-inline:calc(var(--pad) - 8px); }
+  .project :is(.stratum__label,.stratum__copy,.arch-figure) { margin-inline:8px; }
+  .aerial-stage { column-gap:8px; row-gap:14px; grid-template-columns:1.45fr 1fr; }
+  .aerial-stage figcaption { margin-inline:8px; line-height:1.55; }
+
+  .comparison figcaption { gap:10px; margin-top:14px; font-size:.875rem; }
+  .comparison figcaption span:nth-child(2) { text-align:center; }
+  .pipe-route { padding:12px 0 20px; text-wrap:balance; }
+  .pipe-route span { white-space:nowrap; }
+  .pipe-steps { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .pipe-card {
+    display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);
+    align-items:center; gap:10px; padding:16px 12px; overflow-wrap:anywhere;
+  }
+  .pipe-card .mono { margin:0; }
+  .pipe-card__status { text-align:right; }
+  .job-mark { height:2px; }
+  @container (max-width:19rem) {
+    .pipe-card { grid-template-columns:auto minmax(0,1fr); row-gap:3px; }
+    .pipe-card .mono { align-self:start; }
+    .pipe-card__status { grid-column:2; text-align:left; }
+  }
+  .terminal { padding-block:20px; }
+  .terminal .tline { font-size:.875rem; overflow-wrap:anywhere; text-wrap:pretty; }
+  .terminal code { margin-block:22px; }
+  .tline--route + .tline--route { margin-top:10px; }
+  .tline--ok { margin-top:22px; }
+
+  .journey-track { margin-top:32px; }
+  .journey-era { padding-bottom:26px; }
+  .journey-era:last-child { padding-bottom:0; }
+  .journey-era p { margin-top:8px; text-wrap:pretty; }
+  .journey-era h3 { display:inline-block; margin-block:0; }
+  .capability-log, .records { margin-top:26px; }
+  .capability, .record { padding:22px 0 14px; border-color:var(--ink-12); }
+  .capability:last-child, .record:last-child { padding-bottom:0; }
+  .record > span { display:block; }
+  .capability p, .record > span { text-wrap:pretty; line-height:1.55; }
+  .record time { margin:0 0 10px; }
+  .capability a, .record a { margin-top:4px; }
+
+  /* Center the closing illustration in the available reading area, not a
+     stretched card. On short screens content determines the height. */
+  html:not(.can-depth-drill) #contact {
+    min-height:calc(100svh - 48px - env(safe-area-inset-top,0px));
+    padding-bottom:max(20px,env(safe-area-inset-bottom,0px));
+  }
+  .contact-card__socials { flex-wrap:wrap; gap:8px 24px; }
+  .contact-card .contact-card__email { max-width:100%; overflow-wrap:anywhere; }
+  .contact-card__bottom { margin-top:clamp(8rem,34vw,12rem); }
+  .mm-depth__label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mm-depth::after { flex:none; }
+  .mm-drawer__panel { container-type:inline-size; padding-inline:16px; }
+  .mm-drawer__header { flex-wrap:wrap; gap:8px; }
+  @container (max-width:17rem) {
+    .mm-drawer .mm-drawer__link { grid-template-columns:auto 1fr; gap:2px 10px; padding:10px; }
+    .mm-drawer__tag { display:none; }
+    .mm-drawer__name { grid-column:1/-1; overflow-wrap:anywhere; }
+  }
+}
+@media screen and (max-width:360px) {
+  .comparison figcaption { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .comparison figcaption span:nth-child(2) { grid-area:2 / 1 / 3 / -1; }
+  .comparison figcaption span:last-child { text-align:right; }
 }
 
-/* ═══════════════════════════════════════════════════════════ */
-/* PRINT                                                      */
-/* ═══════════════════════════════════════════════════════════ */
-
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .stratum__window, .hero-plate { background-color:var(--sheet); }
+  .pipe-card:not(:last-child) { background:var(--paper); }
+  .terminal { background:#091624; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}
 @media print {
-  /* .scroll-spacer is 1000vh of nothing whose only job is to give the master
-     ScrollTrigger somewhere to scrub. html:not(.can-depth-drill) already
-     collapses it, but a desktop keeps the can-depth-drill class when it
-     prints, so it survived into the print output as ~1000vh of blank trailing
-     pages. */
-  .fog-vignette, .depth-gauge,
-  .skip-link, #fluid-canvas, .scroll-spacer,
-  #neural-bg-canvas, .loader, .transition-layer,
-  /* Phone chrome injected by mobile-motion.js — fixed overlays that would
-     otherwise print (once per page, in some engines). */
-  .mm-depth, .mm-depth-rod, .mm-drawer, .mm-lightbox { display: none !important; }
-  body { background: #FAF8F3; color: #142236; }
-  /* !important is load-bearing here, not decorative: the drill's own rules
-     are html.can-depth-drill-qualified (specificity 0,2,1) and would
-     otherwise beat these — which is exactly how desktop print used to ship
-     all nine sections stacked on one spot. */
-  .strata { position: relative !important; perspective: none !important; overflow: visible !important; inset: auto !important; }
-  .stratum { position: relative !important; inset: auto !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; page-break-inside: avoid; }
-  .stratum--dark { background: #FAF8F3 !important; color: #142236 !important; }
-  .stratum__window { background: transparent !important; border: none !important; box-shadow: none !important; max-height: none !important; }
-  .stratum__window::before, .stratum__window::after { display: none !important; }
-  .stratum__inner { flex: none !important; max-height: none !important; overflow: visible !important; }
-
-  @page { margin: 1.4cm; }
-
-  /* Field-report masthead */
-  .print-masthead {
-    display: flex !important;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding-bottom: 0.5rem;
-    margin-bottom: 1rem;
-    border-bottom: 2px solid #142236;
-    font-size: 0.65rem;
-    letter-spacing: 0.14em;
-    color: #142236;
-  }
-  .print-masthead__meta { opacity: 0.7; }
-
-  /* The drill's hidden-until-scrolled initial states must not survive into
-     print: a desktop printing without a full scroll used to get invisible
-     eras, cards, counters, and a cropped aerial image. Mirrors the
-     reduced-motion reset set, plus the drill-only clip states. */
-  html.can-depth-drill .tline,
-  html.can-depth-drill .journey-era,
-  html.can-depth-drill .capability,
-  html.can-depth-drill .stat-card,
-  html.can-depth-drill .pipe-card { opacity: 1 !important; transform: none !important; }
-  html.can-depth-drill .capability__tools li { opacity: 1 !important; }
-  html.can-depth-drill .journey-era__card { clip-path: none !important; }
-  html.can-depth-drill .stat-card__bar-fill { transform: scaleX(1) !important; }
-  html.can-depth-drill .aerial-stage__sharp { clip-path: none !important; }
-  html.can-depth-drill .seam-stage__style { clip-path: inset(0 50% 0 0) !important; }
-  .journey-bore { display: none !important; }
-  html.can-depth-drill .journey-track::before { content: '' !important; }
-
-  /* Section labels as log entries — the depth tag is already in the text. */
-  .stratum__label {
-    display: flex;
-    width: 100%;
-    padding: 0.35rem 0;
-    border-top: 1.5px solid #142236;
-    border-bottom: 1px solid rgba(20, 34, 54, 0.25);
-    margin-bottom: 1rem;
-    color: #142236;
-  }
-
-  /* Dark strata print on paper: re-ink their text and heading tokens
-     (cream-on-white would otherwise wash out). The heading override must
-     match the id-level specificity of the screen rule it replaces. */
-  #training, #interface { --heading-primary: #142236; --heading-accent: #2A6054; }
-  .stratum--dark .stratum__id,
-  .stratum--dark .stratum__desc { color: #3a4756 !important; }
-  .stratum--dark .stratum__desc strong { color: #142236 !important; }
-  .stratum--dark .stratum__desc em,
-  .stratum--dark .stratum__desc code { color: #85350E !important; background: rgba(178, 79, 32, 0.08) !important; }
-  .stratum--dark .stratum__tags span { color: #3a4756 !important; border-color: rgba(20, 34, 54, 0.25) !important; background: transparent !important; }
-  .stratum--dark .stratum__link { color: #85350E !important; }
-
-  /* Designed dark components whose backgrounds browsers would otherwise
-     drop — the terminal mock, the dark pipeline cards, the hero field
-     panel, and the contact card's ghat illustration. */
-  .terminal, .pipe-card--api, .pipe-card--db, .hero__image-wrap, .contact-card {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  /* Proof stats as an assay table. */
-  .stat-cluster { display: table; width: 100%; border-collapse: collapse; margin-bottom: 0; }
-  .stat-card { display: table-cell; width: auto; border: 1px solid #142236; border-radius: 0; box-shadow: none; }
-  .stat-card__value { font-size: 1.6rem; }
-  .stat-card__bar, .stat-card__texture { display: none; }
+  .contact-card::before { display:none; }
+  #fluid-canvas,#neural-bg-canvas,.fog-vignette,.scroll-spacer,.depth-gauge,.mm-depth,.mm-depth-rod,.mm-drawer,.hero__right,.survey-brackets,.skip-link,.inspector { display:none!important; }
+  .print-masthead { display:flex; justify-content:space-between; }
+  html.can-depth-drill .strata { position:static; perspective:none; overflow:visible; }
+  html.can-depth-drill .stratum,.stratum { display:block; position:static; visibility:visible; opacity:1; padding:12pt 0; break-inside:avoid; transform:none!important; background:white; }
+  html.can-depth-drill .stratum__window,html.can-depth-drill .stratum__inner,.stratum__window,.hero-plate,.hero-layout { max-height:none; overflow:visible; box-shadow:none; border:0; }
+  .hero-plate__body { display:block; }
+  .stratum__window,.hero-plate,.terminal,.pipe-card { background:white!important; }
+  .stratum *,body { color:#111!important; opacity:1!important; }
+  .stratum a { text-decoration:underline; }
+  .stratum__grid,.stratum__grid--reverse { display:grid; grid-template-columns:1fr 1fr; gap:12pt; }
+  .capability,.record { padding:4pt 0; }
 }
