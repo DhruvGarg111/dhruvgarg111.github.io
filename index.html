@@ -31,160 +31,13 @@
   <link rel="manifest" href="manifest.json">
   <!-- Above-the-fold font preloads. Aldrich, Martian Mono Regular (serves
        weights 400/500/600), Switzer Regular (the body face — weight 400) and
-       Switzer Medium cover the loader and hero's first-paint text. The
-       remaining Switzer weights ride normal CSS discovery once the loader
-       settles. -->
+       Switzer Medium cover the opening panel. -->
   <link rel="preload" href="assets/fonts/aldrich.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/MartianMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Switzer-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Switzer-Medium.woff2" as="font" type="font/woff2" crossorigin>
-  <style>
-  /* ── Critical inline CSS (loader + base tokens + body) ──
-     Perf: the full stylesheet is loaded async below; this inline block is the
-     matching critical prefix (design tokens, base, loader) that lets the loader
-     paint on first render instead of waiting for the whole stylesheet. */
-  @font-face {
-    font-family: 'Aldrich';
-    src: url('assets/fonts/aldrich.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Switzer';
-    src: url('assets/fonts/Switzer-Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Switzer';
-    src: url('assets/fonts/Switzer-Medium.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Switzer';
-    src: url('assets/fonts/Switzer-SemiBold.woff2') format('woff2');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Switzer';
-    src: url('assets/fonts/Switzer-Bold.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Martian Mono';
-    src: url('assets/fonts/MartianMono-Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Martian Mono';
-    src: url('assets/fonts/MartianMono-Regular.woff2') format('woff2');
-    font-weight: 500 600;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root {
-    --paper: #EDE7DA;
-    --paper-deep: #DDD3C0;
-    --ink: #1A2B3C;
-    --ink-soft: #5F6870;
-    --ink-faint: rgba(26, 43, 60, 0.34);
-    --survey: #B24F20;
-    --survey-text: #85350E;
-    --survey-glow: rgba(178, 79, 32, 0.34);
-    --reticle: #BE6D45;
-    --field-coarse: rgba(244, 240, 232, 0.42);
-    --field-fine: rgba(240, 168, 104, 0.78);
-    --validated: #2A6054;
-    --validated-bright: #75C4A4;
-    --datum: #3D72A4;
-    --dark-bg: rgba(18, 26, 38, 0.72);
-    --dark-bg-solid: #1D2938;
-    --dark-ink: #F4F0E8;
-    --dark-ink-soft: rgba(244, 240, 232, 0.7);
-    --gold: #D8A246;
-    --cream-05: rgba(244, 240, 232, 0.05);
-    --cream-50: rgba(237, 231, 218, 0.50);
-    --ink-04: rgba(26, 43, 60, 0.04);
-    --ink-06: rgba(26, 43, 60, 0.06);
-    --ink-08: rgba(26, 43, 60, 0.08);
-    --ink-09: rgba(26, 43, 60, 0.09);
-    --ink-10: rgba(26, 43, 60, 0.10);
-    --ink-12: rgba(26, 43, 60, 0.12);
-    --ink-14: rgba(26, 43, 60, 0.14);
-    --ink-18: rgba(26, 43, 60, 0.18);
-    --ink-soft-70: rgba(62, 81, 104, 0.7);
-    --font-display: "Aldrich", Verdana, "Trebuchet MS", "DejaVu Sans", sans-serif;
-    --font-body: "Switzer", -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: "Martian Mono", ui-monospace, monospace;
-    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --dur-press: 160ms;
-    --z-neural: 0;
-    --z-grain: 2;
-    --z-content: 5;
-    --z-hud: 40;
-    --z-cursor: 50;
-  }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-font-smoothing: antialiased; scroll-behavior: auto; overflow-x: hidden; color-scheme: light; }
-  body {
-    font-family: var(--font-body);
-    font-size: 1rem;
-    line-height: 1.6;
-    color: var(--ink);
-    background-color: var(--paper);
-    background-image:
-      linear-gradient(90deg, rgba(26, 43, 60, 0.035) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(26, 43, 60, 0.03) 1px, transparent 1px),
-      url('assets/img/strata-field.svg');
-    background-size: 72px 72px, 72px 72px, 576px 288px;
-    background-position: 0 0, 0 0, 0 0;
-    background-repeat: repeat, repeat, repeat;
-    transition: background-color 0.6s ease, color 0.6s ease;
-  }
-  .loader {
-    position: fixed; inset: 0;
-    z-index: 9999;
-    background: var(--paper);
-    display: flex; align-items: center; justify-content: center;
-    flex-direction: column;
-    gap: 0;
-    pointer-events: all;
-    transition: opacity 0.4s ease;
-  }
-  .loader.is-done { opacity: 0; pointer-events: none; }
-  .loader__inner { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
-  .loader__logo { position: relative; animation: loader-pulse 1.2s ease-in-out infinite; }
-  @keyframes loader-pulse {
-    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px var(--survey-glow)); }
-    50% { transform: scale(1.06); filter: drop-shadow(0 0 18px var(--survey-glow)); }
-  }
-  .loader__hex--outer { stroke-dasharray: 220; stroke-dashoffset: 220; animation: loader-draw 0.6s ease forwards; }
-  .loader__hex--mid   { stroke-dasharray: 180; stroke-dashoffset: 180; animation: loader-draw 0.6s 0.1s ease forwards; }
-  .loader__hex--inner { stroke-dasharray: 140; stroke-dashoffset: 140; animation: loader-draw 0.6s 0.2s ease forwards; }
-  .loader__core { transform: scale(0.92); transform-origin: center; animation: loader-core 0.3s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; opacity: 0; }
-  @keyframes loader-draw { to { stroke-dashoffset: 0; } }
-  @keyframes loader-core { to { transform: scale(1); opacity: 1; } }
-  .loader__text { text-align: center; display: flex; flex-direction: column; gap: 0.35rem; }
-  .loader__name { font-size: 0.75rem; letter-spacing: 0.22em; color: var(--ink); font-weight: 600; }
-  .loader__status { font-size: 0.55rem; letter-spacing: 0.14em; color: var(--survey-text); min-height: 1em; }
-  .loader__depth { font-size: 0.55rem; letter-spacing: 0.1em; color: var(--ink-soft); }
-  .loader__bar { width: 180px; height: 2px; background: var(--ink-08); border-radius: 999px; overflow: hidden; }
-  .loader__bar-fill { height: 100%; background: linear-gradient(90deg, var(--survey), var(--validated)); border-radius: 999px; width: 100%; transform: scaleX(0); transform-origin: left center; transition: transform 0.05s linear; }
-  .mono { font-family: var(--font-mono); }
-  </style>
-  <link rel="stylesheet" href="assets/css/style.min.css?v=22" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="assets/css/style.min.css?v=22"></noscript>
+  <link rel="preload" as="image" href="assets/img/survey-relief.svg" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=27">
   <script>
   /* Perf instrumentation — gated FPS/frame-time meter. Activate with ?fps=1.
      Self-contained, zero cost when inactive (single regex test). */
@@ -414,7 +267,9 @@
     ).matches;
     var canDrill = capable && !prefersRM;
     window.__canDepthDrill = canDrill;
-    document.documentElement.classList.toggle('can-depth-drill', canDrill);
+    // Reserve space without hiding any sections before the controller loads.
+    if (!canDrill) document.documentElement.classList.add('flow-pending');
+    else if (!location.hash || location.hash === '#hero') document.documentElement.classList.add('depth-pending');
     /* Input-modality axis, deliberately separate from __canDepthDrill:
        a reduced-motion desktop is !canDepthDrill but NOT touch-first; a
        narrow mouse-driven window is !canDepthDrill but NOT touch-first.
@@ -441,18 +296,6 @@
   }
   </script>
 
-  <!-- a11y: the loader is a fixed, opaque, z-index:9999 overlay that only JS
-       ever dismisses (via .is-done). With scripting off it would sit on top of
-       the page forever, leaving a permanently-stuck "INITIALIZING DEPTH ENGINE"
-       screen — the whole no-JS baseline (all nine strata in normal document
-       flow, since the can-depth-drill class is never added) is rendered
-       underneath but unreachable. Hide it outright when there's no JS to hide
-       it. Lives in <head> so it applies on first paint, with no flash. -->
-  <noscript>
-    <style>
-      .loader { display: none !important; }
-    </style>
-  </noscript>
 </head>
 <body>
   <!-- Print-only masthead. display:none on screen; the @media print block
@@ -463,38 +306,6 @@
     <span class="print-masthead__meta mono">dhruvgarg.tech<span id="print-date"></span></span>
   </div>
 
-  <div class="loader" id="loader" aria-label="Loading" role="status">
-    <div class="loader__inner">
-      <div class="loader__logo">
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <polygon class="loader__hex loader__hex--outer" points="24,2 44,13 44,35 24,46 4,35 4,13" fill="none" stroke="var(--survey)" stroke-width="1.5"/>
-          <polygon class="loader__hex loader__hex--mid" points="24,9 38,17 38,31 24,39 10,31 10,17" fill="none" stroke="var(--survey)" stroke-width="1" opacity="0.7"/>
-          <polygon class="loader__hex loader__hex--inner" points="24,16 32,21 32,27 24,32 16,27 16,21" fill="none" stroke="var(--survey)" stroke-width="1" opacity="0.4"/>
-          <circle cx="24" cy="24" r="3" fill="var(--survey)" class="loader__core"/>
-        </svg>
-      </div>
-      <div class="loader__text">
-        <span class="loader__name mono">DHRUV GARG</span>
-        <!-- aria-hidden on the churning readouts: this is a role="status"
-             region (implicit aria-live="polite") whose text is rewritten six
-             times in ~900ms, so assistive tech got a burst of drilling jargon
-             before the page itself. The region keeps its stable "Loading"
-             name, which is announced once; the numbers stay purely visual. -->
-        <span class="loader__status mono" id="loader-status" aria-hidden="true">INITIALIZING DEPTH ENGINE</span>
-      </div>
-      <div class="loader__bar" aria-hidden="true">
-        <div class="loader__bar-fill" id="loader-bar"></div>
-      </div>
-      <div class="loader__depth mono" id="loader-depth" aria-hidden="true">0m</div>
-    </div>
-  </div>
-
-  <!-- Targets the <main> landmark, not #hero. Focus has to actually move for
-       the skip to work: pointing at a plain <section> left activeElement on
-       <body>, and Chrome only appeared to honour it because it sets the
-       sequential-focus start point from the fragment. <main tabindex="-1">
-       receives focus for real, so screen readers announce arrival and every
-       browser resumes Tab from the right place. -->
   <a class="skip-link" href="#strata">Skip to content</a>
   <div class="sr-only" aria-live="polite" aria-atomic="true" id="section-announcer"></div>
 
@@ -513,8 +324,7 @@
       <div class="depth-gauge__marker" id="depth-marker"></div>
     </div>
     <div class="depth-gauge__labels">
-      <span class="depth-gauge__label" style="top:0%">0m</span>
-      <span class="depth-gauge__label is-active" data-section="hero" style="top:5%">SURFACE</span>
+      <span class="depth-gauge__label is-active" data-section="hero" style="top:5%">Home</span>
       <span class="depth-gauge__label" data-section="perception" style="top:16%">1200m</span>
       <span class="depth-gauge__label" data-section="training" style="top:29%">2400m</span>
       <span class="depth-gauge__label" data-section="infrastructure" style="top:42%">3600m</span>
@@ -522,7 +332,7 @@
       <span class="depth-gauge__label" data-section="journey" style="top:66%">6000m</span>
       <span class="depth-gauge__label" data-section="skills" style="top:78%">7200m</span>
       <span class="depth-gauge__label" data-section="proof" style="top:88%">8400m</span>
-      <span class="depth-gauge__label" data-section="contact" style="top:97%">CORE</span>
+      <span class="depth-gauge__label" data-section="contact" style="top:97%">Contact</span>
     </div>
   </div>
 
@@ -533,35 +343,16 @@
        meaningful to point at. tabindex="-1" so the skip link can move real
        focus here. -->
   <main class="strata" id="strata" tabindex="-1">
-
-    <!-- ── HERO ──
-         One framed instrument object. The plate wrapper and its body are
-         display:contents below 900px, so the mobile document-flow hero (field
-         first, stacked type below) survives untouched — see style.css HERO. -->
     <section class="stratum is-active" id="hero">
       <div class="stratum__inner hero-layout">
        <div class="hero-plate">
-
-        <!-- The plate's substrate, split out of .hero-plate's own background so the
-             boot morph can develop it in. The lattice->network morph renders on the
-             ambient canvas *behind* this plate, and the plate covers ~62% of the
-             viewport, so an opaque substrate hides the entire effect. Animating
-             opacity on this one dedicated layer keeps that compositor-only — the
-             plate's text is never repainted. Defaults opaque; only the paths that
-             actually run the morph start it translucent (see style.css). -->
-        <div class="hero-plate__paper" aria-hidden="true"></div>
-
-        <!-- Instrument chrome: presentational telemetry, never document structure. -->
-        <div class="hero-plate__rail hero-plate__rail--top" aria-hidden="true">
-          <span class="hero-plate__cell hero-plate__cell--key mono">SURVEY PLATE 00</span>
-          <span class="hero-plate__cell mono">SURFACE · 0m</span>
-          <span class="hero-plate__cell mono" id="hero-rail-field">FIELD · STANDBY</span>
-          <span class="hero-plate__cell hero-plate__cell--state mono" id="hero-rail-state">STATIC</span>
+        <div class="hero-plate__rail mono">
+          <span class="wordmark"><span aria-hidden="true">✳</span> Ground Truth</span>
+          <a href="#contact">Contact <span aria-hidden="true">↓</span></a>
         </div>
-
         <div class="hero-plate__body">
           <div class="hero__left">
-            <h1 class="hero__name" aria-label="Dhruv Garg">
+            <h1 tabindex="-1" class="hero__name" aria-label="Dhruv Garg">
               <span class="hero__word">
                 <span class="hero__char">D</span><span class="hero__char">H</span><span class="hero__char">R</span><span class="hero__char">U</span><span class="hero__char">V</span>
               </span>
@@ -569,235 +360,219 @@
                 <span class="hero__char">G</span><span class="hero__char">A</span><span class="hero__char">R</span><span class="hero__char">G</span>
               </span>
             </h1>
-            <p class="hero__role mono">AI / ML ENGINEER</p>
-            <p class="hero__tagline">
-              I ship <strong>PyTorch models</strong> to <strong>production</strong> —
-              computer vision, generative systems, and the full stack around them.
-            </p>
-
-            <!-- Authored statically so the rows are real navigable links with JS
-                 disabled (no can-depth-drill => the strata are in normal document
-                 flow and the hash targets resolve natively). script.js asserts each
-                 depth against SECTIONS at boot and upgrades the jump to a
-                 scroll-progress move for the depth-drill layout. -->
-            <ul class="hero-manifest" aria-label="Field manifest — shipped projects">
-              <li class="hero-manifest__row">
-                <a class="hero-manifest__jump" href="#perception" data-section="perception">
-                  <span class="hero-manifest__code mono">SP-01</span>
-                  <span class="hero-manifest__name">Searchlight Protocol</span>
-                  <span class="hero-manifest__depth mono" data-depth-for="perception">1200m</span>
-                </a>
-                <a class="hero-manifest__badge hero-manifest__badge--live mono" href="https://the-searchlight-protocol.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Searchlight Protocol — open live web app">LIVE ↗</a>
-              </li>
-              <li class="hero-manifest__row">
-                <a class="hero-manifest__jump" href="#training" data-section="training">
-                  <span class="hero-manifest__code mono">NC-03</span>
-                  <span class="hero-manifest__name">Neural Canvas</span>
-                  <span class="hero-manifest__depth mono" data-depth-for="training">2400m</span>
-                </a>
-                <a class="hero-manifest__badge hero-manifest__badge--live mono" href="https://huggingface.co/spaces/DhruvGarg111/Style-Transfer" target="_blank" rel="noopener noreferrer" aria-label="Neural Canvas — open live demo">LIVE ↗</a>
-              </li>
-              <li class="hero-manifest__row">
-                <a class="hero-manifest__jump" href="#infrastructure" data-section="infrastructure">
-                  <span class="hero-manifest__code mono">PQ-02</span>
-                  <span class="hero-manifest__name">PixelQueue</span>
-                  <span class="hero-manifest__depth mono" data-depth-for="infrastructure">3600m</span>
-                </a>
-                <span class="hero-manifest__badge mono" aria-hidden="true">REPO</span>
-              </li>
-              <li class="hero-manifest__row">
-                <a class="hero-manifest__jump" href="#interface" data-section="interface">
-                  <span class="hero-manifest__code mono">PG-04</span>
-                  <span class="hero-manifest__name">PyGOG CLI</span>
-                  <span class="hero-manifest__depth mono" data-depth-for="interface">4800m</span>
-                </a>
-                <span class="hero-manifest__badge mono" aria-hidden="true">REPO</span>
-              </li>
-            </ul>
+            <p class="hero__role mono">AI / ML engineer</p>
+            <p class="hero__tagline">I build computer vision models and the tools to run them in production.</p>
           </div>
           <div class="hero__right">
             <div class="hero__image-wrap" id="hero-image-wrap">
-              <canvas class="hero__flow" id="hero-flow" role="img" aria-label="A live attention field — thousands of particles drifting through curl noise. Move the cursor over the panel and it acts as a searchlight, resolving the coarse field into sharp focus within its radius; on touch it sweeps automatically."></canvas>
+              <canvas class="hero__flow" id="hero-flow" role="img" aria-label="Survey relief with a highlighted summit. Moving the pointer over the field brings nearby particle trails into focus."></canvas>
               <div class="hero__scanline" aria-hidden="true"></div>
-              <span class="hero__surface-tag mono" id="hero-surface-tag" aria-hidden="true">0m · SURFACE</span>
+              <span class="field-caption mono" aria-hidden="true">Attention field <span>Coarse → Fine</span></span>
             </div>
           </div>
-        </div>
-
-        <div class="hero-plate__rail hero-plate__rail--bottom" aria-hidden="true">
-          <span class="hero-plate__cell mono" id="hero-rail-strata">9 STRATA · 9000m</span>
-          <div class="hero__scroll-cue" id="hero-scroll-cue">
-            <span class="mono">SCROLL TO DRILL</span>
-            <svg width="16" height="24" viewBox="0 0 16 24" aria-hidden="true" focusable="false"><path d="M8 4v16M2 14l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="hero__projects">
+            <p class="hero__index-label mono" aria-hidden="true">Selected projects</p>
+            <ul class="hero-manifest" aria-label="Selected projects">
+              <li class="hero-manifest__row">
+                <a class="hero-manifest__jump" href="#perception" data-section="perception">
+                  <span class="hero-manifest__code mono" aria-hidden="true">01</span>
+                  <span class="hero-manifest__name">Searchlight Protocol</span>
+                  <span class="hero-manifest__detail">Aerial detection</span>
+                </a>
+                <a class="hero-manifest__badge" href="https://the-searchlight-protocol.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Demo — Searchlight Protocol">Demo <span aria-hidden="true">↗</span></a>
+              </li>
+              <li class="hero-manifest__row">
+                <a class="hero-manifest__jump" href="#training" data-section="training">
+                  <span class="hero-manifest__code mono" aria-hidden="true">02</span>
+                  <span class="hero-manifest__name">Neural Canvas</span>
+                  <span class="hero-manifest__detail">Style transfer</span>
+                </a>
+                <a class="hero-manifest__badge" href="https://huggingface.co/spaces/DhruvGarg111/Style-Transfer" target="_blank" rel="noopener noreferrer" aria-label="Demo — Neural Canvas">Demo <span aria-hidden="true">↗</span></a>
+              </li>
+              <li class="hero-manifest__row">
+                <a class="hero-manifest__jump" href="#infrastructure" data-section="infrastructure">
+                  <span class="hero-manifest__code mono" aria-hidden="true">03</span>
+                  <span class="hero-manifest__name">PixelQueue</span>
+                  <span class="hero-manifest__detail">Annotation</span>
+                </a>
+                <a class="hero-manifest__badge" href="https://github.com/DhruvGarg111/PixelQueue" target="_blank" rel="noopener noreferrer" aria-label="Code — PixelQueue">Code <span aria-hidden="true">↗</span></a>
+              </li>
+              <li class="hero-manifest__row">
+                <a class="hero-manifest__jump" href="#interface" data-section="interface">
+                  <span class="hero-manifest__code mono" aria-hidden="true">04</span>
+                  <span class="hero-manifest__name">PyGOG CLI</span>
+                  <span class="hero-manifest__detail">Workspace agent</span>
+                </a>
+                <a class="hero-manifest__badge" href="https://github.com/DhruvGarg111/py-goog-cli" target="_blank" rel="noopener noreferrer" aria-label="Code — PyGOG CLI">Code <span aria-hidden="true">↗</span></a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <!-- The site's identity primitive, promoted from panel decoration to the
-             plate's own corners. Four arms so all four corners can draw in. -->
-        <div class="survey-brackets" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
        </div>
+       <div class="survey-brackets" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       </div>
     </section>
 
-    <!-- ── PERCEPTION / SEARCHLIGHT ── -->
-    <section class="stratum" id="perception">
-      <div class="stratum__window">
-      <div class="attention-grain" aria-hidden="true"></div>
-      <div class="stratum__inner">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M8 2.5 L2.8 13.2"/><path pathLength="1" stroke-dasharray="1" d="M8 2.5 L13.2 13.2"/><path pathLength="1" stroke-dasharray="1" d="M2.8 13.2 A 7.9 7.9 0 0 0 13.2 13.2"/></g></svg>Stratum I · 1200m</div>
-        <div class="stratum__grid">
-          <div class="stratum__copy">
-            <p class="stratum__id mono">SP-01 · Searchlight Protocol</p>
-            <h2 class="stratum__title"><span class="heading-primary">Coarse-to-Fine</span><br><span class="heading-accent">Detection</span></h2>
-            <p class="stratum__desc">Small-object detection in high-resolution aerial imagery. A ResNet18 + LayerCAM guide fuses backbone layers 2/3/4 into a semantic heatmap; an NMS slicer extracts candidate crops; a YOLOv8 detector runs <em>only</em> on those — skipping 80%+ of empty background before fine inference.</p>
-            <div class="stratum__tags"><span>Python</span><span>PyTorch</span><span>ResNet18</span><span>LayerCAM</span><span>YOLOv8</span><span>OpenCV</span></div>
-            <div class="stratum__links">
-              <a class="stratum__link stratum__link--live" href="https://the-searchlight-protocol.vercel.app" target="_blank" rel="noopener noreferrer">Launch web app →</a>
-              <a class="stratum__link" href="https://github.com/DhruvGarg111/The-Searchlight-Protocol" target="_blank" rel="noopener noreferrer">View repository →</a>
-            </div>
-          </div>
-          <div class="stratum__visual" role="region" aria-label="Searchlight visual steps — live field then architecture diagram">
-            <div class="aerial-stage aerial-stage--single-decode" id="aerial-stage">
-              <picture>
-                <source srcset="assets/img/hero-aerial-800.webp" type="image/webp">
-                <img class="aerial-stage__sharp" src="assets/img/hero-aerial-800.jpg" alt="" width="800" height="800" loading="lazy" decoding="async">
-              </picture>
-              <div class="aerial-stage__roi" aria-hidden="true"></div>
-            </div>
-            <figure class="arch-figure">
-              <img src="assets/img/searchlight.svg" width="2160" height="1080" alt="Searchlight architecture" loading="lazy" decoding="async">
-              <figcaption class="mono">coarse detector → ROI slice → fine detect</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-      </div>
-    </section>
 
-    <!-- ── TRAINING / NEURAL CANVAS ── -->
-    <section class="stratum stratum--dark" id="training">
+    <section class="stratum project" id="perception">
       <div class="stratum__window">
-      <div class="stratum__inner">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M2.5 2.5 H13.5 V13.5 H2.5 Z"/><path pathLength="1" stroke-dasharray="1" d="M8 2.5 V13.5"/></g></svg>Stratum II · 2400m</div>
-        <div class="stratum__grid stratum__grid--reverse">
-          <div class="stratum__visual" role="region" aria-label="Neural Canvas visual steps — style-transfer seam then architecture diagram">
-            <div class="seam-stage" id="seam-stage">
-              <div class="seam-stage__content">
-                <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="#E5DFCD"/><g stroke="rgba(26,43,60,0.06)" stroke-width="1"><line x1="0" y1="100" x2="800" y2="100"/><line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="300" x2="800" y2="300"/><line x1="200" y1="0" x2="200" y2="400"/><line x1="400" y1="0" x2="400" y2="400"/><line x1="600" y1="0" x2="600" y2="400"/></g><path d="M100 350 L300 120 L500 350 Z" fill="none" stroke="#1A2B3C" stroke-width="2" opacity="0.6"/><circle cx="550" cy="120" r="40" fill="none" stroke="#1A2B3C" stroke-width="2" opacity="0.5"/></svg>
+        <div class="stratum__inner">
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M8 2.5 L2.8 13.2"/><path pathLength="1" stroke-dasharray="1" d="M8 2.5 L13.2 13.2"/><path pathLength="1" stroke-dasharray="1" d="M2.8 13.2 A 7.9 7.9 0 0 0 13.2 13.2"/></g></svg><span>Project 01<span class="stratum__depth"> · 1200m</span></span></div>
+          <div class="stratum__grid">
+            <div class="stratum__copy">
+              <h2 tabindex="-1" class="stratum__title">Searchlight <span class="heading-accent">Protocol</span></h2>
+              <p class="stratum__id">Coarse-to-fine detection</p>
+              <p class="stratum__desc">Small objects get lost in large aerial images. I use a ResNet18 heatmap to select promising regions, then run YOLOv8 on those crops instead of scanning every tile.</p>
+              <div class="stratum__links">
+                <a class="stratum__link stratum__link--live" href="https://the-searchlight-protocol.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Try demo — Searchlight Protocol">Try demo <span aria-hidden="true">↗</span></a>
+              <a class="stratum__link" href="https://github.com/DhruvGarg111/The-Searchlight-Protocol" target="_blank" rel="noopener noreferrer" aria-label="Repository — Searchlight Protocol">Repository <span aria-hidden="true">↗</span></a>
               </div>
-              <div class="seam-stage__style">
-                <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="#1A2B3C"/><path d="M-50 200 C 150 100,250 300,450 200 C 650 100,750 300,850 200" fill="none" stroke="#E8B86D" stroke-width="18" stroke-linecap="round" opacity="0.6"/><path d="M-50 240 C 150 140,250 340,450 240 C 650 140,750 340,850 240" fill="none" stroke="#B24F20" stroke-width="12" stroke-linecap="round" opacity="0.7"/><circle cx="550" cy="120" r="60" fill="#E8B86D" opacity="0.8"/><circle cx="550" cy="120" r="45" fill="#B24F20" opacity="0.9"/></svg>
-              </div>
-              <div class="seam-stage__divider" id="seam-divider"></div>
             </div>
-            <figure class="arch-figure arch-figure--dark">
-              <img src="assets/img/neural_canvas.svg" width="2160" height="1080" alt="Neural Canvas architecture" loading="lazy" decoding="async">
-              <figcaption class="mono">VGG-16 perceptual loss → transformer → stylized output</figcaption>
-            </figure>
-          </div>
-          <div class="stratum__copy">
-            <p class="stratum__id mono">NC-03 · Neural Canvas</p>
-            <h2 class="stratum__title"><span class="heading-primary">Perceptual</span><br><span class="heading-accent">Style Transfer</span></h2>
-            <p class="stratum__desc">Feed-forward style transfer (Johnson 2016): 5 residual blocks with Instance Normalization, trained against a VGG-16 perceptual loss on MS-COCO across 4 styles. Shipped to a live Hugging Face Space with a callable <code class="mono">/stylize</code> API and ONNX export.</p>
-            <div class="stratum__tags"><span>PyTorch</span><span>VGG-16</span><span>InstanceNorm</span><span>MS-COCO</span><span>ONNX</span></div>
-            <div class="stratum__links">
-              <a class="stratum__link stratum__link--live" href="https://huggingface.co/spaces/DhruvGarg111/Style-Transfer" target="_blank" rel="noopener noreferrer">Try live demo →</a>
-              <a class="stratum__link" href="https://github.com/DhruvGarg111/Neural-Style-Transfer" target="_blank" rel="noopener noreferrer">View repository →</a>
+            <div class="stratum__visual">
+              <figure class="aerial-stage" id="aerial-stage">
+                <div class="aerial-stage__map">
+                  <picture>
+                    <source srcset="assets/img/hero-aerial-800.webp" type="image/webp">
+                    <img src="assets/img/hero-aerial-800.jpg" width="800" height="800" alt="Aerial view of a road junction and nearby buildings.">
+                  </picture>
+                  <div class="aerial-stage__roi" aria-hidden="true"></div>
+                </div>
+                <div class="aerial-stage__detail" aria-hidden="true">
+                  <picture>
+                    <source srcset="assets/img/hero-aerial-800.webp" type="image/webp">
+                    <img src="assets/img/hero-aerial-800.jpg" width="800" height="800" alt="">
+                  </picture>
+                </div>
+                <figcaption>Illustrative crop · Only selected regions go to the detector.</figcaption>
+              </figure>
+              <figure class="arch-figure">
+                <a href="assets/img/searchlight.svg?v=2" aria-label="View architecture — Searchlight Protocol">View architecture <span aria-hidden="true">⤢</span></a>
+                <figcaption>LayerCAM highlights candidate regions. The slicer removes overlapping crops before YOLOv8 checks them for objects.</figcaption>
+              </figure>
             </div>
           </div>
         </div>
       </div>
-      </div>
     </section>
 
-    <!-- ── INFRASTRUCTURE / PIXELQUEUE ── -->
-    <section class="stratum" id="infrastructure">
+    <section class="stratum stratum--dark project" id="training">
       <div class="stratum__window">
-      <div class="stratum__inner">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="3" cy="3" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="3" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="13" r="1.4" fill="currentColor" stroke="none"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/><path pathLength="1" stroke-dasharray="1" d="M4.8 3 H11.2 M13 4.8 V11.2 M11.2 13 H4.8 M3 11.2 V4.8"/></g></svg>Stratum III · 3600m</div>
-        <div class="stratum__grid">
-          <div class="stratum__copy">
-            <p class="stratum__id mono">PQ-02 · PixelQueue</p>
-            <h2 class="stratum__title"><span class="heading-primary">Async Annotation</span><br><span class="heading-accent">Infrastructure</span></h2>
-            <p class="stratum__desc">Human-in-the-loop vision pipeline: a React-Konva canvas behind an NGINX gateway → FastAPI → Celery workers, with PostgreSQL, a Redis broker, and MinIO blob storage. YOLO/SAM auto-labeling workers, COCO + YOLO export, an SSE event stream, and RBAC across admin / reviewer / annotator roles.</p>
-            <div class="stratum__tags"><span>FastAPI</span><span>Celery</span><span>Redis</span><span>PostgreSQL</span><span>MinIO</span><span>YOLO/SAM</span></div>
-            <div class="stratum__links">
-              <a class="stratum__link" href="https://github.com/DhruvGarg111/PixelQueue" target="_blank" rel="noopener noreferrer">View repository →</a>
-            </div>
-          </div>
-          <div class="stratum__visual" role="region" aria-label="PixelQueue visual steps — pipeline then architecture diagram">
-            <div class="pipeline" id="pipeline">
-              <div class="pipe-card pipe-card--ui">
-                <div class="pipe-card__grid-bg"></div>
-                <div class="pipe-card__bbox"><span class="mono">car: 0.94</span></div>
-                <div class="pipe-card__name mono">React-Konva</div>
-              </div>
-              <div class="pipe-connector"><svg viewBox="0 0 40 4" aria-hidden="true" focusable="false"><line x1="0" y1="2" x2="40" y2="2" stroke="var(--survey)" stroke-width="2" stroke-dasharray="4 3"/></svg></div>
-              <div class="pipe-card pipe-card--api">
-                <div class="pipe-card__route mono"><span class="route-method">POST</span> /api/v1/annotate</div>
-                <code class="pipe-card__json mono">{"id": 1042, "class": "car"}</code>
-                <div class="pipe-card__status mono">202 Accepted</div>
-                <div class="pipe-card__name mono">FastAPI</div>
-              </div>
-              <div class="pipe-connector"><svg viewBox="0 0 40 4" aria-hidden="true" focusable="false"><line x1="0" y1="2" x2="40" y2="2" stroke="var(--survey)" stroke-width="2" stroke-dasharray="4 3"/></svg></div>
-              <div class="pipe-card pipe-card--worker">
-                <div class="pipe-task pipe-task--done mono"><span>#1041</span><span>OK</span></div>
-                <div class="pipe-task pipe-task--active mono"><span>#1042</span><span>RUN</span><span class="spinner"></span></div>
-                <div class="pipe-task pipe-task--pending mono"><span>#1043</span><span>…</span></div>
-                <div class="pipe-card__name mono">Celery</div>
-              </div>
-              <div class="pipe-connector"><svg viewBox="0 0 40 4" aria-hidden="true" focusable="false"><line x1="0" y1="2" x2="40" y2="2" stroke="var(--survey)" stroke-width="2" stroke-dasharray="4 3"/></svg></div>
-              <div class="pipe-card pipe-card--db">
-                <div class="pipe-card__header mono">annotations</div>
-                <table class="pipe-table mono"><tr class="db-new"><td>1042</td><td>car</td><td>0.94</td></tr><tr><td>1041</td><td>truck</td><td>0.89</td></tr></table>
-                <div class="pipe-card__name mono">PostgreSQL</div>
+        <div class="stratum__inner">
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M2.5 2.5 H13.5 V13.5 H2.5 Z"/><path pathLength="1" stroke-dasharray="1" d="M8 2.5 V13.5"/></g></svg><span>Project 02<span class="stratum__depth"> · 2400m</span></span></div>
+          <div class="stratum__grid stratum__grid--reverse">
+            <div class="stratum__copy">
+              <h2 tabindex="-1" class="stratum__title">Neural <span class="heading-accent">Canvas</span></h2>
+              <p class="stratum__id">Neural style transfer</p>
+              <p class="stratum__desc">Neural Canvas changes the texture of an image while keeping its composition. I trained a feed-forward network with VGG-16 perceptual loss and exposed it through a Gradio API.</p>
+              <div class="stratum__links">
+                <a class="stratum__link stratum__link--live" href="https://huggingface.co/spaces/DhruvGarg111/Style-Transfer" target="_blank" rel="noopener noreferrer" aria-label="Try demo — Neural Canvas">Try demo <span aria-hidden="true">↗</span></a>
+              <a class="stratum__link" href="https://github.com/DhruvGarg111/Neural-Style-Transfer" target="_blank" rel="noopener noreferrer" aria-label="Repository — Neural Canvas">Repository <span aria-hidden="true">↗</span></a>
               </div>
             </div>
-            <figure class="arch-figure">
-              <img src="assets/img/pixelqueue.svg" width="2160" height="1080" alt="PixelQueue architecture" loading="lazy" decoding="async">
-              <figcaption class="mono">React UI → FastAPI → Celery → auto-label / export workers → PostgreSQL</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-      </div>
-    </section>
-
-    <!-- ── INTERFACE / PYGOG ── -->
-    <section class="stratum stratum--dark" id="interface">
-      <div class="stratum__window">
-      <div class="stratum__inner">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M3 4 L7 8 L3 12"/><path pathLength="1" stroke-dasharray="1" d="M9 12.5 H13.5"/></g></svg>Stratum IV · 4800m</div>
-        <div class="stratum__grid stratum__grid--reverse">
-          <div class="stratum__visual" role="region" aria-label="PyGOG visual steps — terminal session then architecture diagram">
-            <div class="terminal" id="terminal">
-              <div class="terminal__chrome"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="terminal__title mono">pygog — agentic CLI</span></div>
-              <div class="terminal__body">
-                <p class="tline"><span class="tprompt">$</span> pygog "Schedule a meeting with the ML team for Thursday"</p>
-                <p class="tline">Parsing intent…</p>
-                <p class="tline">Detected: Calendar.CreateEvent</p>
-                <p class="tline">Resolved: ML Team → 5 contacts</p>
-                <p class="tline">Found slot: Thu 2:00 PM – 3:00 PM</p>
-                <p class="tline tline--ok">Event created · 5 attendees notified</p>
-                <p class="tline"><span class="tprompt">$</span> <span class="tcursor">▍</span></p>
-              </div>
-            </div>
-            <figure class="arch-figure arch-figure--dark">
-              <img src="assets/img/pygog.svg" width="2160" height="1080" alt="PyGOG CLI architecture" loading="lazy" decoding="async">
-              <figcaption class="mono">Typer CLI · 5-provider LLM intent parsing · OAuth2 tool routing</figcaption>
-            </figure>
-          </div>
-          <div class="stratum__copy">
-            <p class="stratum__id mono">PG-04 · PyGOG CLI</p>
-            <h2 class="stratum__title"><span class="heading-primary">Agentic</span><br><span class="heading-accent">Workspace CLI</span></h2>
-            <p class="stratum__desc">Natural language in, tool routing out. A Go→Python reimplementation of gogcli that adds an LLM agent layer over <strong>5 providers</strong> (DeepSeek, OpenAI, Gemini, Anthropic, OpenRouter), orchestrating across Gmail, Drive, Calendar, and Tasks — with web search, OS-keyring credential storage, and multi-account aliases.</p>
-            <div class="stratum__tags"><span>Typer</span><span>LLM Agents</span><span>5 Providers</span><span>OAuth2</span><span>Keyring</span></div>
-            <div class="stratum__links">
-              <a class="stratum__link" href="https://github.com/DhruvGarg111/py-goog-cli" target="_blank" rel="noopener noreferrer">View repository →</a>
+            <div class="stratum__visual">
+              <figure class="comparison">
+                <!-- Original lookout artwork, processed locally with Style 1 (ckpt_epoch_0_step_12000.pth). -->
+                <div class="seam-stage" id="seam-stage">
+                  <img width="896" height="560" src="assets/img/neural-output.webp?v=2" alt="Neural Canvas transforms the scene with turquoise and vermilion brushstrokes." loading="lazy">
+                  <img class="seam-original" width="896" height="560" src="assets/img/neural-input.webp?v=2" alt="Original illustration of a lookout tower by a mountain lake at sunset." loading="lazy">
+                  <input type="range" id="compare" min="0" max="100" value="50" aria-label="Compare original and stylized images" hidden>
+                  <span class="seam-handle" aria-hidden="true"></span>
+                </div>
+                <figcaption class="example-caption"><span>Original</span><span>Recorded example</span><span>Stylized</span></figcaption>
+              </figure>
+              <figure class="arch-figure">
+                <a href="assets/img/neural_canvas.svg?v=2" aria-label="View architecture — Neural Canvas">View architecture <span aria-hidden="true">⤢</span></a>
+                <figcaption>During training, VGG-16 compares content and style features. At inference, the transformer produces the image in one pass.</figcaption>
+              </figure>
             </div>
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="stratum project" id="infrastructure">
+      <div class="stratum__window">
+        <div class="stratum__inner">
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="3" cy="3" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="3" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="13" r="1.4" fill="currentColor" stroke="none"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/><path pathLength="1" stroke-dasharray="1" d="M4.8 3 H11.2 M13 4.8 V11.2 M11.2 13 H4.8 M3 11.2 V4.8"/></g></svg><span>Project 03<span class="stratum__depth"> · 3600m</span></span></div>
+          <div class="stratum__grid">
+            <div class="stratum__copy">
+              <h2 tabindex="-1" class="stratum__title">Pixel<span class="heading-accent">Queue</span></h2>
+              <p class="stratum__id">Annotation infrastructure</p>
+              <p class="stratum__desc">An annotator shouldn’t have to wait for a model. I moved auto-labeling to Celery workers so the canvas stays responsive while the team reviews and exports labels.</p>
+              <div class="stratum__links">
+                <a class="stratum__link" href="https://github.com/DhruvGarg111/PixelQueue" target="_blank" rel="noopener noreferrer" aria-label="Repository — PixelQueue">Repository <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <div class="stratum__visual">
+              <figure id="pipeline">
+                <figcaption class="example-caption">Example job #1042 · Request to review</figcaption>
+                <code class="pipe-route"><strong>POST</strong> /api/v1/images/<wbr>{image_id}/<wbr><span>auto-label</span></code>
+                <ol class="pipe-steps">
+                  <li class="pipe-card">
+                    <span class="job-mark" aria-hidden="true"></span>
+                    <span class="mono">01</span>
+                    <strong>Canvas</strong>
+                    <span class="pipe-card__status">Request labels</span>
+                  </li>
+                  <li class="pipe-card">
+                    <span class="job-mark" aria-hidden="true"></span>
+                    <span class="mono">02</span>
+                    <strong>FastAPI</strong>
+                    <span class="pipe-card__status">202 Accepted</span>
+                  </li>
+                  <li class="pipe-card">
+                    <span class="job-mark" aria-hidden="true"></span>
+                    <span class="mono">03</span>
+                    <strong>Worker</strong>
+                    <span class="pipe-card__status">Run YOLO</span>
+                  </li>
+                  <li class="pipe-card">
+                    <span class="job-mark" aria-hidden="true"></span>
+                    <span class="mono">04</span>
+                    <strong>PostgreSQL</strong>
+                    <span class="pipe-card__status">Saved for review</span>
+                  </li>
+                </ol>
+              </figure>
+              <figure class="arch-figure">
+                <a href="assets/img/pixelqueue.svg?v=2" aria-label="View architecture — PixelQueue">View architecture <span aria-hidden="true">⤢</span></a>
+                <figcaption>FastAPI accepts the request. A Celery worker generates labels, then PostgreSQL stores them for review.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stratum stratum--dark project" id="interface">
+      <div class="stratum__window">
+        <div class="stratum__inner">
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M3 4 L7 8 L3 12"/><path pathLength="1" stroke-dasharray="1" d="M9 12.5 H13.5"/></g></svg><span>Project 04<span class="stratum__depth"> · 4800m</span></span></div>
+          <div class="stratum__grid stratum__grid--reverse">
+            <div class="stratum__copy">
+              <h2 tabindex="-1" class="stratum__title">PyGOG <span class="heading-accent">CLI</span></h2>
+              <p class="stratum__id">Google Workspace automation</p>
+              <p class="stratum__desc">I built a Python CLI that turns plain English into Google Workspace actions. The agent chooses a tool and routes the request to Gmail, Drive, Calendar or Tasks.</p>
+              <div class="stratum__links">
+                <a class="stratum__link" href="https://github.com/DhruvGarg111/py-goog-cli" target="_blank" rel="noopener noreferrer" aria-label="Repository — PyGOG CLI">Repository <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <div class="stratum__visual">
+              <figure class="terminal" id="terminal">
+                <figcaption class="mono">Example session · No live request</figcaption>
+                <code class="tline"><span aria-hidden="true">$ </span>pygog ask "Schedule an ML team meeting on Thursday at 2 pm"</code>
+                <p class="tline tline--route">Intent → Create an event</p>
+                <p class="tline tline--route">Route → Google Calendar via OAuth</p>
+                <p class="tline tline--ok">✓ ML team meeting · Thu, 2:00 pm</p>
+              </figure>
+              <figure class="arch-figure">
+                <a href="assets/img/pygog.svg?v=2" aria-label="View architecture — PyGOG CLI">View architecture <span aria-hidden="true">⤢</span></a>
+                <figcaption>Typer accepts the request. A language model selects a tool, and the CLI uses OAuth to call the appropriate Google API.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -805,8 +580,8 @@
     <section class="stratum" id="journey">
       <div class="stratum__window">
       <div class="stratum__inner stratum__inner--center">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M1 8 H4.5 L6 4 L8 12 L9.5 5.5 L11 10.5 L12.2 8 H15"/></g></svg>Core Sample · 6000m</div>
-        <h2 class="stratum__title stratum__title--center">Journey</h2>
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M1 8 H4.5 L6 4 L8 12 L9.5 5.5 L11 10.5 L12.2 8 H15"/></g></svg><span>Core Sample<span class="stratum__depth"> · 6000m</span></span></div>
+        <h2 tabindex="-1" class="stratum__title stratum__title--center">Journey</h2>
         <div class="journey-timeline" id="journey-timeline">
           <div class="journey-track">
             <!-- Surveyed borehole path — desktop drill only (CSS-gated). A few
@@ -830,65 +605,45 @@
               <div class="journey-era__marker"></div>
               <div class="journey-era__card">
                 <span class="journey-era__year mono">2022</span>
-                <span class="journey-era__tag mono">Foundation</span>
                 <h3>Deep Learning</h3>
-                <p>CNN architectures, training dynamics, evaluation pipelines from scratch.</p>
-                <div class="journey-era__minerals">
-                  <span>PyTorch</span><span>NumPy</span><span>Matplotlib</span>
-                </div>
+                <p>Built training and evaluation loops for CNNs.</p>
               </div>
             </div>
             <div class="journey-era" data-year="2023a" data-stratum="basalt">
               <div class="journey-era__marker"></div>
               <div class="journey-era__card">
                 <span class="journey-era__year mono">2023</span>
-                <span class="journey-era__tag mono">Vision</span>
                 <h3>Computer Vision</h3>
-                <p>Monocular depth, custom detectors, real-time inference pipelines.</p>
-                <div class="journey-era__minerals">
-                  <span>YOLOv8</span><span>OpenCV</span><span>LayerCAM</span>
-                </div>
+                <p>Trained detectors and explored monocular depth.</p>
               </div>
             </div>
             <div class="journey-era" data-year="2023b" data-stratum="copper">
               <div class="journey-era__marker"></div>
               <div class="journey-era__card">
                 <span class="journey-era__year mono">2023</span>
-                <span class="journey-era__tag mono">Creative</span>
                 <h3>Generative AI</h3>
-                <p>GANs, neural style transfer, VGG perceptual loss research.</p>
-                <div class="journey-era__minerals">
-                  <span>GANs</span><span>NST</span><span>VGG-16</span>
-                </div>
+                <p>Studied how perceptual loss transfers texture.</p>
               </div>
             </div>
             <div class="journey-era" data-year="2024" data-stratum="granite">
               <div class="journey-era__marker"></div>
               <div class="journey-era__card">
                 <span class="journey-era__year mono">2024</span>
-                <span class="journey-era__tag mono">Product</span>
-                <h3>Shipped to Prod</h3>
-                <p>Neural Canvas on Hugging Face — research notebook to ONNX export.</p>
-                <div class="journey-era__minerals">
-                  <span>ONNX</span><span>HuggingFace</span><span>Docker</span>
-                </div>
+                <h3>Deployment</h3>
+                <p>Deployed Neural Canvas on Hugging Face.</p>
               </div>
             </div>
             <div class="journey-era journey-era--active" data-year="now" data-stratum="crystal">
               <div class="journey-era__marker"></div>
               <div class="journey-era__card">
                 <span class="journey-era__year mono">Now</span>
-                <span class="journey-era__tag mono">Systems</span>
                 <h3>Full-Stack ML</h3>
-                <p>Async infra, LLM agent orchestration, production deployment.</p>
-                <div class="journey-era__minerals">
-                  <span>FastAPI</span><span>Celery</span><span>LLMs</span>
-                </div>
+                <p>Built asynchronous labeling jobs and Workspace agents.</p>
               </div>
             </div>
           </div>
           <svg class="journey-seismic" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-            <polyline class="journey-seismic__line" points="0,30 150,30 200,10 250,50 300,20 350,40 400,30 550,30 600,15 650,45 700,30 850,30 900,12 950,48 1000,30" fill="none" stroke="var(--survey)" stroke-width="2" stroke-dasharray="1200" stroke-dashoffset="1200"/>
+            <polyline class="journey-seismic__line" points="0,30 150,30 200,10 250,50 300,20 350,40 400,30 550,30 600,15 650,45 700,30 850,30 900,12 950,48 1000,30" fill="none" stroke="var(--survey)" stroke-width="2" stroke-dasharray="1200" stroke-dashoffset="0"/>
           </svg>
         </div>
       </div>
@@ -899,74 +654,29 @@
     <section class="stratum" id="skills">
       <div class="stratum__window">
       <div class="stratum__inner stratum__inner--center">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M8 2 A6 6 0 1 1 8 14 A6 6 0 1 1 8 2"/><path pathLength="1" stroke-dasharray="1" d="M8 5.2 A2.8 2.8 0 1 1 8 10.8 A2.8 2.8 0 1 1 8 5.2"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/></g></svg>Sensor Matrix · 7200m</div>
-        <h2 class="stratum__title stratum__title--center">Capabilities</h2>
-        <p class="capability-log__note mono">Every capability below is bound to a system I shipped — not a self-rating.</p>
-        <!-- A real <ul>/<li>, not <div role="list"> + <article role="listitem">.
-             role="listitem" on an <article> discards the article semantics and
-             is a disallowed role for that element; native list markup carries
-             the same structure with no ARIA at all. tabindex="0" stays: these
-             cards have a visible focus treatment (accent bar, tint, diamond
-             glow, tool-chip highlight) that keyboard users otherwise cannot
-             reach, since the only natively focusable child is the proof link. -->
-        <ul class="capability-log" id="capability-log">
-
-          <li class="capability capability--perception" tabindex="0">
-            <div class="capability__index mono"><span>01</span></div>
-            <div class="capability__main">
-              <header class="capability__head">
-                <h3 class="capability__domain">Perception</h3>
-                <a class="capability__proof mono" href="https://github.com/DhruvGarg111/The-Searchlight-Protocol" target="_blank" rel="noopener noreferrer">Proven in Searchlight Protocol →</a>
-              </header>
-              <p class="capability__line">Coarse-to-fine detection of small objects in high-resolution aerial imagery — slicing regions of interest and skipping 80%+ of empty background before fine inference.</p>
-              <ul class="capability__tools mono">
-                <li>PyTorch</li><li>YOLOv8</li><li>LayerCAM</li><li>OpenCV</li><li>ONNX</li>
-              </ul>
-            </div>
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M8 2 A6 6 0 1 1 8 14 A6 6 0 1 1 8 2"/><path pathLength="1" stroke-dasharray="1" d="M8 5.2 A2.8 2.8 0 1 1 8 10.8 A2.8 2.8 0 1 1 8 5.2"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/></g></svg><span>Sensor Matrix<span class="stratum__depth"> · 7200m</span></span></div>
+        <h2 tabindex="-1" class="stratum__title stratum__title--center">Capabilities</h2>
+        <ul class="capability-log">
+          <li class="capability">
+            <h3>Computer vision</h3>
+            <p>Focus inference on likely objects.</p>
+            <a class="capability__proof" href="#perception">Searchlight Protocol →</a>
           </li>
-
-          <li class="capability capability--generation" tabindex="0">
-            <div class="capability__index mono"><span>02</span></div>
-            <div class="capability__main">
-              <header class="capability__head">
-                <h3 class="capability__domain">Generation</h3>
-                <a class="capability__proof mono" href="https://github.com/DhruvGarg111/Neural-Style-Transfer" target="_blank" rel="noopener noreferrer">Proven in Neural Canvas →</a>
-              </header>
-              <p class="capability__line">Feed-forward neural style transfer trained against a VGG-16 perceptual loss, exported to ONNX and shipped as a live demo on Hugging Face.</p>
-              <ul class="capability__tools mono">
-                <li>PyTorch</li><li>VGG-16</li><li>ONNX</li><li>Hugging Face</li><li>GANs</li>
-              </ul>
-            </div>
+          <li class="capability">
+            <h3>Generative models</h3>
+            <p>Move style optimization into training.</p>
+            <a class="capability__proof" href="#training">Neural Canvas →</a>
           </li>
-
-          <li class="capability capability--infra" tabindex="0">
-            <div class="capability__index mono"><span>03</span></div>
-            <div class="capability__main">
-              <header class="capability__head">
-                <h3 class="capability__domain">Infrastructure</h3>
-                <a class="capability__proof mono" href="https://github.com/DhruvGarg111/PixelQueue" target="_blank" rel="noopener noreferrer">Proven in PixelQueue →</a>
-              </header>
-              <p class="capability__line">Async, human-in-the-loop annotation at scale: Celery workers behind a FastAPI gateway, a Redis broker, a PostgreSQL store, and a React-Konva labeling canvas.</p>
-              <ul class="capability__tools mono">
-                <li>FastAPI</li><li>Celery</li><li>Redis</li><li>PostgreSQL</li><li>Docker</li>
-              </ul>
-            </div>
+          <li class="capability">
+            <h3>Infrastructure</h3>
+            <p>Keep inference off the request path.</p>
+            <a class="capability__proof" href="#infrastructure">PixelQueue →</a>
           </li>
-
-          <li class="capability capability--agents" tabindex="0">
-            <div class="capability__index mono"><span>04</span></div>
-            <div class="capability__main">
-              <header class="capability__head">
-                <h3 class="capability__domain">Agents</h3>
-                <a class="capability__proof mono" href="https://github.com/DhruvGarg111/py-goog-cli" target="_blank" rel="noopener noreferrer">Proven in PyGOG CLI →</a>
-              </header>
-              <p class="capability__line">Natural-language intent parsed into authenticated tool calls over 5 interchangeable LLM providers, orchestrated across Google Workspace — Gmail, Drive, Calendar, and Tasks — from a single command line.</p>
-              <ul class="capability__tools mono">
-                <li>Typer</li><li>LLM Agents</li><li>OAuth2</li><li>Function Calling</li>
-              </ul>
-            </div>
+          <li class="capability">
+            <h3>Language agents</h3>
+            <p>Route intent to an authenticated tool.</p>
+            <a class="capability__proof" href="#interface">PyGOG CLI →</a>
           </li>
-
         </ul>
       </div>
       </div>
@@ -976,75 +686,49 @@
     <section class="stratum" id="proof">
       <div class="stratum__window">
       <div class="stratum__inner stratum__inner--center">
-        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M8 2 L14 8 L8 14 L2 8 Z"/><path pathLength="1" stroke-dasharray="1" d="M2 8 H14"/><path pathLength="1" stroke-dasharray="1" d="M5 8 L8 14 M11 8 L8 14"/></g></svg>Verification · 8400m</div>
-        <h2 class="stratum__title stratum__title--center">Proof</h2>
-        <div class="stat-cluster" id="stat-cluster">
-          <div class="stat-card">
-            <div class="stat-card__texture"></div>
-            <div class="stat-card__inner">
-              <div class="stat-card__value mono">
-                <span class="stat-count" data-count="250" aria-hidden="true">250</span>
-                <span class="stat-card__suffix">+</span>
-              </div>
-              <div class="stat-card__label mono">Open Source Contributions</div>
-              <div class="stat-card__bar"><div class="stat-card__bar-fill"></div></div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card__texture"></div>
-            <div class="stat-card__inner">
-              <div class="stat-card__value mono">
-                <span class="stat-count" data-count="550" aria-hidden="true">550</span>
-                <span class="stat-card__suffix">+</span>
-              </div>
-              <div class="stat-card__label mono">LeetCode Questions Solved</div>
-              <div class="stat-card__bar"><div class="stat-card__bar-fill"></div></div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card__texture"></div>
-            <div class="stat-card__inner">
-              <div class="stat-card__value mono">
-                <span class="stat-count" data-count="1760" aria-hidden="true">1760</span>
-                <span class="stat-card__suffix">+</span>
-              </div>
-              <div class="stat-card__label mono">LC Contest Rating</div>
-              <div class="stat-card__bar"><div class="stat-card__bar-fill"></div></div>
-            </div>
-          </div>
-        </div>
-        <span class="sr-only">250+ open source contributions, 550+ questions solved on LeetCode, 1760+ LeetCode contest rating</span>
+        <div class="stratum__label mono"><svg class="stratum__sigil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M8 2 L14 8 L8 14 L2 8 Z"/><path pathLength="1" stroke-dasharray="1" d="M2 8 H14"/><path pathLength="1" stroke-dasharray="1" d="M5 8 L8 14 M11 8 L8 14"/></g></svg><span>Verification<span class="stratum__depth"> · 8400m</span></span></div>
+        <h2 tabindex="-1" class="stratum__title stratum__title--center">Engineering record</h2>
+        <ul class="records">
+          <li class="record">
+            <time datetime="2026-12-18" class="mono">2026-12-18</time>
+            <span>Annotation workflow and deployment guide</span>
+            <a class="record__source" href="https://github.com/DhruvGarg111/PixelQueue/blob/d7bfff53d24d628227ea5c48cf69a8d9b4387306/README.md" target="_blank" rel="noopener noreferrer">PixelQueue <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="record">
+            <time datetime="2026-08-19" class="mono">2026-08-19</time>
+            <span>Workspace commands and authentication</span>
+            <a class="record__source" href="https://github.com/DhruvGarg111/py-goog-cli/blob/4ad0482f5f8db7b72419a57b43cf4373cb5e9d78/README.md" target="_blank" rel="noopener noreferrer">PyGOG CLI <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="record">
+            <time datetime="2026-07-04" class="mono">2026-07-04</time>
+            <span>How the two-stage detector selects crops</span>
+            <a class="record__source" href="https://github.com/DhruvGarg111/The-Searchlight-Protocol/blob/ba38019cf65921cbe489894a260228db07c965ad/README.md" target="_blank" rel="noopener noreferrer">Searchlight Protocol <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="record">
+            <time datetime="2026-02-13" class="mono">2026-02-13</time>
+            <span>Model examples and Gradio API usage</span>
+            <a class="record__source" href="https://github.com/DhruvGarg111/Neural-Style-Transfer/blob/cd6d7d21882232f7aa2822efad86990752899f8b/README.md" target="_blank" rel="noopener noreferrer">Neural Canvas <span aria-hidden="true">↗</span></a>
+          </li>
+        </ul>
       </div>
       </div>
     </section>
 
-    <!-- ── CONTACT ── -->
     <section class="stratum" id="contact">
-      <div class="contact-card" id="contact-card">
-        <!-- Corner dots (decorative, like the reference) -->
-        <span class="contact-card__dot contact-card__dot--tl"></span>
-        <span class="contact-card__dot contact-card__dot--tr"></span>
-        <span class="contact-card__dot contact-card__dot--bl"></span>
-        <span class="contact-card__dot contact-card__dot--br"></span>
-
-        <!-- Top row: title left, copyright right -->
-        <div class="contact-card__top">
-          <div class="contact-card__top-left">
-            <h2 class="contact-card__title"><span class="heading-primary">Get in</span> <span class="heading-accent">Touch</span></h2>
-            <a class="contact-card__email mono" href="mailto:dhruvgarg.garg123@gmail.com">dhruvgarg.garg123@gmail.com ↗</a>
-          </div>
-          <div class="contact-card__top-right mono">
-            <span>© 2026 Dhruv Garg</span>
-          </div>
-        </div>
-
-        <!-- Bottom row: tagline left, socials right -->
-        <div class="contact-card__bottom">
-          <p class="contact-card__lead">Open to AI/ML research, internships,<br>and full-stack roles where perception systems matter.</p>
-          <nav class="contact-card__socials mono">
+      <div class="contact-card stratum__window" id="contact-card">
+        <div class="stratum__inner">
+          <div class="stratum__label mono"><span>Contact<span class="stratum__depth"> · 9000m</span></span></div>
+          <h2 tabindex="-1" class="contact-card__title">Get in <span class="heading-accent">touch</span></h2>
+          <p class="contact-card__lead">Open to AI/ML research, internships and full-stack roles in computer vision.</p>
+          <a class="contact-card__email" href="mailto:dhruvgarg.garg123@gmail.com">dhruvgarg.garg123<wbr>@gmail.com</a>
+          <nav class="contact-card__socials" aria-label="Social profiles">
             <a href="https://github.com/DhruvGarg111" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/dhruv-garg-6b0954177/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           </nav>
+          <div class="contact-card__bottom">
+            <small>© 2026 Dhruv Garg</small>
+            <a href="#hero">Back to surface ↑</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1054,47 +738,34 @@
   <!-- ═══ SCROLL SPACER — drives all animations ═══ -->
   <div class="scroll-spacer" id="scroll-spacer"></div>
 
-  <!-- ═══ TRANSITION LAYER ═══ -->
-  <div class="transition-layer" id="transition-layer" aria-hidden="true">
-    <div class="transition-fx" id="transition-fx"></div>
-    <svg class="transition-cracks" id="transition-cracks" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
-      <path class="crack-path" d="M0,540 L400,520 L600,560 L900,530 L1200,560 L1500,540 L1920,550"/>
-      <path class="crack-path" d="M0,540 L300,500 L500,580 L800,520 L1100,560 L1400,530 L1920,545"/>
-      <path class="crack-path" d="M960,0 L940,300 L980,500 L950,700 L960,1080"/>
-    </svg>
-    <canvas class="transition-canvas" id="transition-canvas"></canvas>
-    <div class="transition-glitch" id="transition-glitch"></div>
-    <div class="transition-label mono" id="transition-label">DRILLING TO STRATUM II</div>
-  </div>
-
-  <script defer src="assets/vendor/gsap.min.js"></script>
+  <dialog id="inspector" class="inspector" aria-labelledby="inspector-title" aria-describedby="inspector-note">
+    <form method="dialog">
+      <h2 id="inspector-title"></h2>
+      <button type="submit" autofocus>Close ×</button>
+    </form>
+    <div class="inspector__viewport" tabindex="0" role="region" aria-label="Diagram. Zoom in and use arrow keys, drag or swipe to pan.">
+      <img alt="" draggable="false">
+    </div>
+    <div class="inspector__tools">
+      <button type="button" class="inspector__zoom" aria-pressed="false">Zoom in</button>
+      <a class="inspector__file" target="_blank" rel="noopener noreferrer">Open SVG ↗</a>
+    </div>
+    <p id="inspector-note"></p>
+  </dialog>
+  <link rel="preload" as="script" href="assets/vendor/gsap.min.js" media="(prefers-reduced-motion: no-preference)">
   <script>
-  /* Perf: ScrollTrigger (~25KB raw, ~8KB gzip) is only used by the desktop
-     depth-drill engine. Mobile/touch visitors never run it — script.js guards
-     with typeof checks (lines 1716, 1872). Skip the fetch entirely when the
-     depth engine won't run. document.write is appropriate here: it runs
-     during initial parse (never after load), so the browser inserts a
-     parser-synchronous defer script that respects the execution order
-     between gsap.min.js (above) and script.min.js (below). */
+  // Keep parser-deferred order: GSAP, optional ScrollTrigger, then the app.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.write('<script defer src="assets/vendor/gsap.min.js"><\/script>');
+  }
   if (window.__canDepthDrill) {
     document.write('<script defer src="assets/vendor/ScrollTrigger.min.js"><\/script>');
   }
   </script>
-  <script defer src="assets/js/hero-flow.min.js?v=11"></script>
-  <script defer src="assets/js/script.min.js?v=12"></script>
+  <script defer src="assets/js/hero-flow.min.js?v=13"></script>
+  <script defer src="assets/js/script.min.js?v=17"></script>
   <script>
-  /* Perf: three.js (~600KB) and its neural-background consumer, plus @mojs/core
-     and splitting, aren't needed for first paint or for the core scroll/depth
-     experience (gsap + ScrollTrigger above already drive that). Loading them as
-     ordinary `defer` tags forced the browser to fetch+execute all of it before
-     DOMContentLoaded — and therefore before start()/boot() in script.js — even
-     though nothing in the critical path touches them. Inject them once the main
-     thread is idle instead: the page renders and becomes interactive without
-     them, and the neural background fades in a moment later when its script
-     lands. three.js -> neural-background.js is a strict order (that module
-     reads window.THREE once at parse time); mojs and splitting are independent
-     and already optional at every call site in script.js (typeof-guarded), so
-     they load in parallel with no ordering requirement. */
+  /* Schedule the ambient renderer and touch enhancements after first paint. */
   (function () {
     function loadScript(src, attrs) {
       return new Promise(function (resolve, reject) {
@@ -1116,19 +787,21 @@
       var liteReady = Promise.resolve();
       if (window.__bgMode === 'webgl') {
         loadScript('assets/vendor/three.slim.min.js').then(function () {
-          return loadScript('assets/js/neural-background.min.js?v=10');
+          return loadScript('assets/js/neural-background.min.js?v=12');
+        }).then(function () {
+          window.dispatchEvent(new Event('groundtruth:renderer'));
         }).catch(function () { /* no THREE available — page works fine without the bg */ });
       } else if (window.__bgMode === 'lite') {
-        liteReady = loadScript('assets/js/neural-lite.min.js?v=5').catch(function () {});
+        liteReady = loadScript('assets/js/neural-lite.min.js?v=7').catch(function () {});
       }
 
       /* Mobile choreography controller: linear-flow + motion-OK profiles
          only. Loads on idle, well after script.js (defer) has run
-         initMobile()'s readable baseline — no readiness event needed. */
+         the readable document-flow baseline. */
       if (!window.__canDepthDrill &&
           !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         function loadMobileMotionWhenBaselineIsReady(attempt) {
-          /* The module only overrides initMobile's already-readable baseline.
+          /* The motion controller enhances the already-readable baseline.
              Deferred scripts can be held up by a slow CDN, so verify that
              baseline instead of assuming the idle callback always runs later. */
           if (!document.body.classList.contains('is-mobile-flow')) {
@@ -1137,28 +810,11 @@
             }
             return;
           }
-          loadScript('assets/js/mobile-motion.min.js?v=9').catch(function () {});
+          loadScript('assets/js/mobile-motion.min.js?v=12').catch(function () {});
         }
         liteReady.then(function () {
           loadMobileMotionWhenBaselineIsReady(0);
         });
-      }
-      /* 'off': #neural-bg-canvas simply never gets a renderer. The
-         merged .fog-vignette atmosphere layer (already present, already
-         near-zero cost) remains the sole atmosphere — a deliberate,
-         honest degrade, not a broken page. */
-
-      /* mo.js and Splitting are consumed exclusively by the desktop drill
-         timelines (playTransitionEffect, animateLabel — both typeof-guarded
-         at every call site). Linear-flow profiles (touch, reduced motion,
-         narrow windows) structurally never call them; don't ship the bytes.
-         fluid-cursor is the desktop mouse tracer — its former unconditional
-         defer tag also loaded it on touch tablets, which then ran its touch
-         handlers as a global finger trail. Idle-load it only where a fine
-         hover pointer exists and motion is OK. */
-      if (window.__canDepthDrill) {
-        loadScript('assets/vendor/mo.umd.min.js').catch(function () {});
-        loadScript('assets/vendor/splitting.min.js').catch(function () {});
       }
       if (!window.__isTouchFirst && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         loadScript('assets/js/fluid-cursor.min.js?v=8').catch(function () {});
@@ -1176,7 +832,13 @@
      Registered on load so it never competes with first-paint resources. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      var firstVisit = !navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js').then(function () {
+        // The first page's scripts loaded before the worker controlled it.
+        if (firstVisit && window.gsap) return navigator.serviceWorker.ready.then(function (reg) {
+          reg.active.postMessage('cache-gsap');
+        });
+      }).catch(function () {});
     });
   }
   </script>
