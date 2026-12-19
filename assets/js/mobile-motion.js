@@ -9,8 +9,6 @@
      - Specimen Slab telemetry & active tracking
      - Mini Depth Rod with live sliding bead & scrub
      - Stratum Quick-Jump Drawer
-     - Dual-Mode Instrument Tabs (01 APPARATUS / 02 ARCHITECTURE)
-     - Tap-to-Inspect High-Res Architecture Lightbox
      - Replay reset logic with clean state preservation
      - Seismic Wave and section entry choreographies
   */
@@ -22,14 +20,14 @@
   var EASE_EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
   var sections = Array.isArray(window.__groundTruthSections) ? window.__groundTruthSections : [
     { id: 'hero', depth: '0m', label: 'Surface', atmosphereDark: false },
-    { id: 'perception', depth: '1200m', label: 'Perception', atmosphereDark: false },
-    { id: 'training', depth: '2400m', label: 'Training', atmosphereDark: true },
-    { id: 'infrastructure', depth: '3600m', label: 'Infrastructure', atmosphereDark: false },
-    { id: 'interface', depth: '4800m', label: 'Interface', atmosphereDark: true },
+    { id: 'perception', depth: '1200m', label: 'Searchlight', atmosphereDark: false },
+    { id: 'training', depth: '2400m', label: 'Neural Canvas', atmosphereDark: true },
+    { id: 'infrastructure', depth: '3600m', label: 'PixelQueue', atmosphereDark: false },
+    { id: 'interface', depth: '4800m', label: 'PyGOG CLI', atmosphereDark: true },
     { id: 'journey', depth: '6000m', label: 'Journey', atmosphereDark: false },
     { id: 'skills', depth: '7200m', label: 'Capabilities', atmosphereDark: false },
     { id: 'proof', depth: '8400m', label: 'Proof', atmosphereDark: false },
-    { id: 'contact', depth: '9000m', label: 'Contact Core', atmosphereDark: true }
+    { id: 'contact', depth: '9000m', label: 'Contact', atmosphereDark: true }
   ];
   var sectionById = {};
   sections.forEach(function (s) { sectionById[s.id] = s; });
@@ -63,6 +61,7 @@
   var modalState = { active: null, opener: null, inerted: [] };
   function setModalBackground(on) {
     if (on) {
+      if (document.activeElement !== document.body) document.activeElement.blur();
       modalState.inerted = Array.prototype.slice.call(document.body.children).filter(function (el) {
         return el !== modalState.active;
       }).map(function (el) {
@@ -91,7 +90,6 @@
     if (!modalState.active) return;
     if (e.key === 'Escape') {
       if (modalState.active === drawer) closeStratumDrawer();
-      else closeLightbox();
       return;
     }
     if (e.key !== 'Tab') return;
@@ -115,48 +113,25 @@
     var opener = modalState.opener;
     modalState.active = null;
     modalState.opener = null;
-    if (opener && opener.isConnected && opener.focus) opener.focus();
+    if (opener && opener.isConnected && opener.focus) opener.focus({preventScroll:true});
   }
 
   function belowViewport(el) {
     return el.getBoundingClientRect().top > window.innerHeight;
   }
 
-  /* Generic staged reveal: hide via inline styles now (stage), animate to
-     natural state on first entry. */
-  function stage(els, distance) {
-    var offset = distance === undefined ? 14 : distance;
-    els.forEach(function (el) {
-      el.style.setProperty('opacity', '0', 'important');
-      el.style.setProperty('transform', 'translateY(' + offset + 'px)', 'important');
-    });
-  }
-  function reveal(els, step, distance, onStart) {
-    var offset = distance === undefined ? 14 : distance;
-    stage(els, offset);
+  // One clock per row. Backwards fill holds just the offset during the delay;
+  // the native animation releases the transform without a cleanup timer.
+  function reveal(els, step, distance) {
+    var offset = distance === undefined ? 10 : distance;
     els.forEach(function (el, i) {
-      var delay = i * (step === undefined ? 90 : step);
-      var token = (el.__mmRevealToken || 0) + 1;
-      el.__mmRevealToken = token;
-      el.style.setProperty('transition', 'opacity 480ms ' + EASE_EXPO + ', transform 480ms ' + EASE_EXPO, 'important');
-      window.setTimeout(function () {
-        requestAnimationFrame(function () {
-          if (el.__mmRevealToken !== token) return;
-          if (onStart) onStart(el, i);
-          el.style.setProperty('opacity', '1', 'important');
-          el.style.setProperty('transform', 'none', 'important');
-        });
-      }, 16 + delay);
-      window.setTimeout(function () {
-        if (el.__mmRevealToken !== token) return;
-        el.style.removeProperty('opacity');
-        el.style.removeProperty('transform');
-        el.style.removeProperty('transition');
-      }, 540 + delay);
+      el.animate([{transform:'translateY(' + offset + 'px)'}, {transform:'none'}], {
+        delay: 60 + i * step, duration: 420, easing: EASE_EXPO, fill: 'backwards'
+      });
     });
   }
 
-  /* ── Depth readout (Floating interactive pill) ───────────── */
+  /* ── Depth readout (Top navigation bar) ───────────── */
   var readout = null, readoutValue = null, readoutLabel = null;
   function buildReadout() {
     if (document.querySelector('.mm-depth')) return;
@@ -164,6 +139,7 @@
     readout.type = 'button';
     readout.className = 'mm-depth';
     readout.setAttribute('aria-label', 'Open stratum navigation drawer');
+    readout.inert = true;
     readout.innerHTML = '<span class="mm-depth__value mono"></span><span class="mm-depth__label mono"></span>';
     readout.addEventListener('click', function () { openStratumDrawer(); });
     document.body.appendChild(readout);
@@ -191,6 +167,7 @@
       '</div>' +
       '<div class="mm-depth-rod__ticks">' + ticksHtml + '</div>';
 
+    depthRod.inert = true;
     document.body.appendChild(depthRod);
 
     /* Same core column as the desktop gauge, one scale down — band
@@ -213,11 +190,7 @@
     depthTicks.forEach(function (tick) {
       tick.addEventListener('click', function (e) {
         e.stopPropagation();
-        var secId = tick.getAttribute('data-section');
-        var target = document.getElementById(secId);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        window.__groundTruthJump(tick.dataset.section);
       });
     });
   }
@@ -248,8 +221,8 @@
       '<div class="mm-drawer__backdrop"></div>' +
       '<div class="mm-drawer__panel">' +
         '<div class="mm-drawer__header">' +
-          '<span class="mm-drawer__title mono" id="mm-drawer-title">CORE SAMPLE DRILL · 9 STRATA</span>' +
-          '<button type="button" class="mm-drawer__close mono" aria-label="Close navigation drawer">✕ CLOSE</button>' +
+          '<span class="mm-drawer__title mono" id="mm-drawer-title">Section index</span>' +
+          '<button type="button" class="mm-drawer__close mono" aria-label="Close navigation drawer">Close ×</button>' +
         '</div>' +
         '<ul class="mm-drawer__list">' + listHtml + '</ul>' +
       '</div>';
@@ -261,18 +234,11 @@
 
     $$('.mm-drawer__link', drawer).forEach(function (link) {
       link.addEventListener('click', function (e) {
-        e.preventDefault();
-        var secId = link.getAttribute('data-section');
-        var target = document.getElementById(secId);
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         closeStratumDrawer();
-        if (target) {
-          setTimeout(function () {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 120);
-        }
+        // Bubble to the shared native-link handler for focus and history.
       });
     });
-
   }
 
   function openStratumDrawer() {
@@ -281,7 +247,10 @@
     document.body.style.overflow = 'hidden';
     openModal(drawer, document.activeElement);
     $$('.mm-drawer__link', drawer).forEach(function (link) {
-      link.classList.toggle('is-active', link.getAttribute('data-section') === activeId);
+      var here = link.dataset.section === activeId;
+      link.classList.toggle('is-active', here);
+      if (here) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
     /* aria-modal without a focus move leaves keyboard users on the page
        behind the dialog; land on the active stratum link. */
@@ -296,66 +265,6 @@
     closeModal(drawer);
   }
 
-  /* ── Fullscreen Architecture SVG Lightbox Modal ─────────── */
-  var lightbox = null, lightboxImg = null, lightboxCaption = null;
-  function buildLightbox() {
-    if (document.querySelector('.mm-lightbox')) return;
-    lightbox = document.createElement('div');
-    lightbox.className = 'mm-lightbox';
-    lightbox.setAttribute('role', 'dialog');
-    lightbox.setAttribute('aria-modal', 'true');
-    lightbox.setAttribute('aria-labelledby', 'mm-lightbox-title');
-
-    /* No src on the img until one is assigned: an empty src attribute
-       resolves against the document URL and some browsers fetch it. */
-    lightbox.innerHTML =
-      '<div class="mm-lightbox__backdrop"></div>' +
-      '<div class="mm-lightbox__content">' +
-        '<div class="mm-lightbox__header">' +
-          '<span class="mm-lightbox__title mono" id="mm-lightbox-title">SYSTEM ARCHITECTURE · INSPECT</span>' +
-          '<button type="button" class="mm-lightbox__close mono" aria-label="Close architecture view">✕ CLOSE</button>' +
-        '</div>' +
-        '<div class="mm-lightbox__viewport">' +
-          '<img class="mm-lightbox__img" alt="" />' +
-        '</div>' +
-        '<div class="mm-lightbox__caption mono"></div>' +
-      '</div>';
-
-    document.body.appendChild(lightbox);
-    lightboxImg = $('.mm-lightbox__img', lightbox);
-    lightboxCaption = $('.mm-lightbox__caption', lightbox);
-
-    $('.mm-lightbox__backdrop', lightbox).addEventListener('click', closeLightbox);
-    $('.mm-lightbox__close', lightbox).addEventListener('click', closeLightbox);
-
-    window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
-        closeLightbox();
-      }
-    });
-  }
-
-  function openArchLightbox(imgSrc, captionText, altText, opener) {
-    if (!lightbox || !lightboxImg) return;
-    lightboxImg.alt = altText || 'System architecture diagram';
-    lightboxImg.src = imgSrc;
-    if (lightboxCaption) lightboxCaption.textContent = captionText || 'High-resolution system architecture specification.';
-    lightbox.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-    openModal(lightbox, opener);
-    /* role=dialog + aria-modal without moving focus strands keyboard/screen-
-       reader users on the page behind the modal. */
-    var closeBtn = $('.mm-lightbox__close', lightbox);
-    if (closeBtn) closeBtn.focus();
-  }
-
-  function closeLightbox() {
-    if (!lightbox) return;
-    lightbox.classList.remove('is-open');
-    document.body.style.removeProperty('overflow');
-    closeModal(lightbox);
-  }
-
   /* ── Active Section & Progress Tracking ──────────────────── */
   var announcer = document.getElementById('section-announcer');
   var activeId = null;
@@ -367,6 +276,9 @@
 
     if (readoutValue) { readoutValue.textContent = sec.depth; readoutLabel.textContent = sec.label; }
     if (readout) readout.classList.toggle('is-visible', id !== 'hero');
+    readout.inert = id === 'hero';
+    depthRod.inert = id === 'hero';
+    readout.setAttribute('aria-label', sec.label + ' · Open navigation');
     if (depthRod) depthRod.classList.toggle('is-visible', id !== 'hero');
 
     document.body.classList.toggle('is-dark', !!sec.atmosphereDark);
@@ -403,6 +315,7 @@
     }
   }
   window.addEventListener('resize', refreshScrollMetrics, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(refreshScrollMetrics).observe(document.querySelector('#strata'));
   /* scrollHeight keeps growing as below-fold images/fonts settle — without
      these the bead's travel range is computed from a half-laid-out page. */
   window.addEventListener('load', refreshScrollMetrics);
@@ -450,6 +363,12 @@
     beadRaf = requestAnimationFrame(beadTick);
   }
   function beadWake() {
+    if (!trackH) {
+      // The phone layout hides the rod. Resize will wake it when visible.
+      if (beadRaf) cancelAnimationFrame(beadRaf);
+      beadRaf = beadLastT = beadVel = 0;
+      return;
+    }
     if (!beadRaf && depthBead) {
       beadLastT = 0;
       beadRaf = requestAnimationFrame(beadTick);
@@ -499,7 +418,7 @@
       sh.style.strokeDashoffset = '';
       var anim = sh.animate(
         [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-        { duration: 400, delay: i * 60, easing: EASE_EXPO, fill: 'forwards' }
+        { duration: 340, delay: i * 40, easing: EASE_EXPO, fill: 'forwards' }
       );
       anim.onfinish = function () { anim.cancel(); };
     });
@@ -563,143 +482,34 @@
       });
     }
   };
-
-  /* ── Architecture Figure Wiring (tap-to-inspect lightbox) ──
-     R3: the dual-mode tab bar and its instrument wrapper are gone — the
-     apparatus stage and the architecture figure now stack vertically in
-     the ≤767px visual (see style.css), both visible without a swipe.
-     What remains is the direct tap-to-inspect on the figure itself. */
-  function setupProjectArchInspect(sectionId) {
-    var sec = document.getElementById(sectionId);
-    if (!sec) return;
-    var visual = $('.stratum__visual', sec);
-    if (!visual) return;
-
-    var archFig = $('.arch-figure', visual);
-    if (!archFig) return;
-
-    var archImg = $('img', archFig);
-    var figCap = $('figcaption', archFig);
-    var imgSrc = archImg ? archImg.src : '';
-    var altText = archImg ? archImg.alt : '';
-    var captionText = figCap ? figCap.textContent : '';
-
-    archFig.style.cursor = 'pointer';
-    archFig.setAttribute('role', 'button');
-    archFig.setAttribute('tabindex', '0');
-    archFig.setAttribute('aria-label', 'Inspect high-resolution architecture diagram');
-    function inspectFigure() {
-      openArchLightbox(imgSrc, captionText, altText, archFig);
-    }
-    archFig.addEventListener('click', inspectFigure);
-    archFig.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      inspectFigure();
-    });
+  // Enhance only the specimen, never hide an essential control or result.
+  function once(id, selector, play) {
+    var node = $(selector);
+    if (node) registerChoreo(id, node, function () {}, function () { play(node); });
   }
-
-  /* ═══ Section Choreographies ════════════════════════════════ */
-
-  /* Stratum I: Searchlight */
-  (function () {
-    var stageEl = $('#aerial-stage');
-    var sharp = $('.aerial-stage__sharp', stageEl);
-    var roi = $('.aerial-stage__roi', stageEl);
-    if (!stageEl || !sharp) return;
-
-    function prep() {
-      sharp.style.clipPath = 'inset(35% 40% 40% 35%)';
+  once('searchlight', '.aerial-stage', function (stage) {
+    $('.aerial-stage__roi', stage).animate([{transform:'translate(-65%, -60%)'}, {transform:'translate(0,0)'}],
+      { duration:680, easing:'cubic-bezier(0.45, 0, 0.2, 1)' });
+    $('.aerial-stage__detail img', stage).animate([{transform:'scale(1.1)'}, {transform:'scale(1)'}],
+      { delay:260, duration:460, easing:EASE_EXPO, fill:'backwards' });
+  });
+  once('seam', '#seam-stage', function () {
+    if (!window.__groundTruthCompare) return;
+    var start = performance.now();
+    function step(now) {
+      var p = Math.min(1, Math.max(0,(now - start) / 760));
+      window.__groundTruthCompare(80 - 30 * p * p * (3 - 2 * p));
+      if (p < 1) requestAnimationFrame(step);
     }
-    function play() {
-      sharp.animate(
-        [{ clipPath: 'inset(35% 40% 40% 35%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }],
-        { duration: 1400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }
-      ).onfinish = function () { sharp.style.clipPath = ''; };
-      if (roi) {
-        roi.animate(
-          [
-            { opacity: 0, transform: 'translate(35%, 35%) scale(0.25, 0.25)' },
-            { opacity: 1, transform: 'translate(50%, 10%) scale(0.35, 0.65)', offset: 0.7 },
-            { opacity: 0, transform: 'translate(50%, 10%) scale(0.35, 0.65)' },
-          ],
-          { duration: 1700, easing: 'ease-in-out' }
-        );
-      }
-    }
-    registerChoreo('searchlight', stageEl, prep, play);
-    setupProjectArchInspect('perception');
-  })();
-
-  /* Stratum II: Neural Canvas */
-  (function () {
-    var stageEl = $('#seam-stage');
-    var styleLayer = $('.seam-stage__style', stageEl);
-    var divider = $('#seam-divider');
-    if (!stageEl || !styleLayer) return;
-
-    function prep() {
-      styleLayer.style.clipPath = 'inset(0 100% 0 0)';
-    }
-    function play() {
-      var width = stageEl.offsetWidth || 400;
-      styleLayer.animate(
-        [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
-        { duration: 1400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }
-      ).onfinish = function () { styleLayer.style.clipPath = ''; };
-      if (divider) {
-        divider.animate(
-          [
-            { opacity: 1, transform: 'translateX(0)' },
-            { opacity: 1, transform: 'translateX(' + width + 'px)', offset: 0.9 },
-            { opacity: 0, transform: 'translateX(' + width + 'px)' },
-          ],
-          { duration: 1550, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }
-        );
-      }
-    }
-    registerChoreo('seam', stageEl, prep, play);
-    setupProjectArchInspect('training');
-  })();
-
-  /* Stratum III: PixelQueue */
-  (function () {
-    var pipeline = $('#pipeline');
-    if (!pipeline) return;
-    var cards = $$('.pipe-card', pipeline);
-    if (!cards.length) return;
-
-    function prep() {
-      stage(cards);
-    }
-    function play() {
-      reveal(cards, 120);
-    }
-    registerChoreo('pipeline', pipeline, prep, play);
-    setupProjectArchInspect('infrastructure');
-  })();
-
-  /* Stratum IV: PyGOG CLI */
-  (function () {
-    var terminal = $('#terminal');
-    if (!terminal) return;
-    var lines = $$('.tline', terminal);
-    if (!lines.length) return;
-
-    function hideLines() {
-      lines.forEach(function (line) { line.classList.remove('is-typed'); });
-      stage(lines, 6);
-    }
-    function prep() {
-      hideLines();
-    }
-    function play() {
-      hideLines();
-      reveal(lines, 160, 6, function (line) { line.classList.add('is-typed'); });
-    }
-    registerChoreo('terminal', terminal, prep, play);
-    setupProjectArchInspect('interface');
-  })();
+    requestAnimationFrame(step);
+  });
+  once('pipeline', '#pipeline', function (node) {
+    $$('.job-mark', node).forEach(function (mark,i) {
+      mark.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+        {duration:310,delay:60+i*170,easing:EASE_EXPO,fill:'backwards'});
+    });
+  });
+  once('terminal', '#terminal', function (node) { reveal($$('.tline--route', node), 130, 9); });
 
   /* Stratum V: Journey with Seismic Wave */
   (function () {
@@ -714,7 +524,6 @@
        permanently drawn at the start of the "sweep". */
     function prep() {
       track.classList.add('mm-line-pending');
-      stage(eras);
       if (seismic) {
         var line = $('.journey-seismic__line', seismic);
         if (line) {
@@ -726,13 +535,13 @@
     function play() {
       track.classList.remove('mm-line-pending');
       track.classList.add('mm-line-grow');
-      reveal(eras, 150);
+      reveal(eras, 100);
       if (seismic) {
         var line = $('.journey-seismic__line', seismic);
         if (line) {
           line.animate(
             [{ strokeDashoffset: '1200' }, { strokeDashoffset: '0' }],
-            { duration: 1800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+            { duration: 820, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
           );
         }
       }
@@ -740,74 +549,11 @@
     registerChoreo('journey', track, prep, play);
   })();
 
-  /* Stratum VI: Capabilities */
-  (function () {
-    var section = $('#skills');
-    if (!section) return;
-    var capabilities = $$('.capability', section);
-    if (!capabilities.length) return;
-
-    function prep() { stage(capabilities); }
-    function play() { reveal(capabilities, 110); }
-    registerChoreo('capabilities', section, prep, play);
-
-    capabilities.forEach(function (capability) {
-      var timer = null;
-      capability.addEventListener('touchstart', function () {
-        capability.classList.add('mm-sampled');
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(function () { capability.classList.remove('mm-sampled'); }, 900);
-      }, { passive: true });
-    });
-  })();
-
-  /* Stratum VII: Proof */
-  (function () {
-    var section = $('#proof');
-    if (!section) return;
-    var cards = $$('.stat-card', section);
-    if (!cards.length) return;
-    var counters = [];
-
-    function prep() {
-      stage(cards);
-      cards.forEach(function (card) {
-        var counter = card.querySelector('.stat-count');
-        if (!counter) return;
-        var target = parseInt(counter.getAttribute('data-count'), 10) || 0;
-        counter.textContent = '0';
-        var bar = card.querySelector('.stat-card__bar-fill');
-        if (bar) bar.style.setProperty('transform', 'scaleX(0)', 'important');
-        counters.push({ counter: counter, target: target, bar: bar });
-      });
-    }
-    function play() {
-      reveal(cards, 140);
-      counters.forEach(function (item, index) {
-        var startsAt = performance.now() + 200 + index * 140;
-        var duration = 700;
-        function step(now) {
-          var progress = Math.max(0, Math.min(1, (now - startsAt) / duration));
-          var eased = 1 - Math.pow(1 - progress, 3);
-          item.counter.textContent = String(Math.round(item.target * eased));
-          if (progress < 1) requestAnimationFrame(step);
-          else if (item.bar) item.bar.style.removeProperty('transform');
-        }
-        requestAnimationFrame(step);
-      });
-    }
-    registerChoreo('proof', section, prep, play);
-  })();
-
-  /* Stratum VIII: Contact */
-  (function () {
-    var section = $('#contact');
-    var card = section && $('.contact-card', section);
-    if (!card) return;
-    function prep() { stage([card]); }
-    function play() { reveal([card], 0); }
-    registerChoreo('contact', card, prep, play);
-  })();
+  once('capabilities', '#skills', function (node) { reveal($$('.capability', node), 75); });
+  once('proof', '#proof', function (node) { reveal($$('.record', node), 75); });
+  once('contact', '#contact-card', function (card) {
+    reveal($$('.contact-card__title, .contact-card__lead, .contact-card__email, .contact-card__socials', card), 65);
+  });
 
   /* Flow field touch instructions */
   (function () {
@@ -824,7 +570,6 @@
   buildReadout();
   buildMobileDepthRod();
   buildStratumDrawer();
-  buildLightbox();
 
   refreshScrollMetrics();
   docProgress = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
