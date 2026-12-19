@@ -18,13 +18,8 @@
     if (canvas) canvas.dataset.neuralState = reason;
   }
 
-  function hasWebGL() {
-    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); }
-    catch (e) { return false; }
-  }
-
   if (!canvas || prefersRM) { bail('disabled'); return; }
-  if (!window.THREE || !hasWebGL()) { bail('unavailable'); return; }
+  if (!window.THREE) { bail('unavailable'); return; }
 
   var THREE = window.THREE;
 
@@ -40,7 +35,7 @@
      must NOT be reassigned by the devicetierchange listener below. The
      live-adjustable knobs that DO react to tier changes after boot are
      frameInterval, smokeEnabled/smokeQuarterRes/smokeFrameSkip, and the render
-     pixel ratio (see renderDprCap — setPixelRatio, unlike the constructor
+     pixel ratio (see renderDprCap — setDrawingBufferSize, unlike the constructor
      options, can be changed on a live context). */
   var cores = navigator.hardwareConcurrency || 4;
   var tier = window.__deviceTier || (cores <= 4 || isSmall ? 'low' : 'high');
@@ -54,10 +49,17 @@
   var paperColor = 0xF0EBE0;
   scene.fog = new THREE.FogExp2(paperColor, isSmall ? 0.026 : 0.018);
 
-  var renderer = new THREE.WebGLRenderer({
-    canvas: canvas, alpha: true, antialias: !isLowEnd,
-    powerPreference: isLowEnd ? 'low-power' : 'high-performance',
-  });
+  // The actual renderer is the capability test; avoid a throwaway GL context.
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvas, alpha: true, antialias: !isLowEnd,
+      powerPreference: isLowEnd ? 'low-power' : 'high-performance',
+    });
+  } catch (err) {
+    bail('unavailable');
+    return;
+  }
   renderer.setClearColor(0x000000, 0);
 
   var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1000);
@@ -693,6 +695,7 @@
   var targetProgress = 0;
   var sectionManifest = Array.isArray(window.__groundTruthSections) ? window.__groundTruthSections : [];
   var activeSection = null;
+  var lastSectionRecord = null;
   var viewW = window.innerWidth;
   var viewH = window.innerHeight;
   var resizeRafId = 0;
@@ -722,8 +725,9 @@
     infra:          { driftMul: 1.0, hueShift: -0.03 }, // baseline — structured flow
     interface:      { driftMul: 0.85, hueShift: 0.02 }, // observable, user-facing
   };
+  var defaultMotion = { driftMul: 1, hueShift: 0 };
   function segmentMotion(seg) {
-    return SEGMENT_MOTION[seg] || { driftMul: 1, hueShift: 0 };
+    return SEGMENT_MOTION[seg] || defaultMotion;
   }
 
   window.__neuralSetSections = function (sections) {
@@ -734,7 +738,11 @@
 
   window.__neuralSetProgress = function (p, section) {
     targetProgress = Math.max(0, Math.min(1, p));
-    if (section) activeSection = normalizeSection(section);
+    // The scroll controller reuses one immutable record per section.
+    if (section && section !== lastSectionRecord) {
+      lastSectionRecord = section;
+      activeSection = normalizeSection(section);
+    }
   };
 
   function bindInput() {
@@ -752,7 +760,7 @@
 
   /* Render resolution. Unlike `antialias` and `powerPreference` — which are
      WebGLRenderer *constructor* options and genuinely do need a new GL context
-     to change — setPixelRatio is live-adjustable, so a device that turns out
+     to change — setDrawingBufferSize is live-adjustable, so a device that turns out
      mid-session to be unable to hold cadence can shed fill-rate cost, which on
      a fragment-bound scene like this one is the single largest lever available
      after cadence itself.
@@ -776,8 +784,7 @@
     viewH = window.innerHeight || 1;
     camera.aspect = viewW / viewH;
     camera.updateProjectionMatrix();
-    renderer.setSize(viewW, viewH, false);
-    renderer.setPixelRatio(renderDprCap());
+    renderer.setDrawingBufferSize(viewW, viewH, renderDprCap());
     if (smokeEnabled) {
       /* Perf: smoke noise is rendered at half the canvas's device-pixel
          resolution, then upscaled by the GPU when composited — the FBM
@@ -949,6 +956,8 @@
         var nl = layers[pulse.layer + 1].nodes;
         pulse.tgt = nl[Math.floor(Math.random() * nl.length)];
       }
+      // Keep the simulation in phase, but only upload visible transforms.
+      if (!pulseInstanced.visible) continue;
       dummy.position.lerpVectors(pulse.src.position, pulse.tgt.position, pulse.prog);
       var sc = 1 + 0.2 * Math.sin(now * 0.006 + idx);
       dummy.scale.setScalar(sc);
@@ -978,7 +987,7 @@
         smokeMat.uniforms.uScroll.value = scrollProgress;
 
         renderer.setRenderTarget(smokeRT);
-        renderer.clear();
+        // render() auto-clears the target; only the overlay opts out below.
         renderer.render(smokeScene, smokeCamera);
         renderer.setRenderTarget(null);
       }
@@ -1070,5 +1079,8 @@
     }
   }
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  window.addEventListener('pagehide', dispose, { once: true });
+  window.addEventListener('pagehide', function (event) {
+    // The same renderer must survive a trip through the back/forward cache.
+    if (!event.persisted) dispose();
+  });
 })();
