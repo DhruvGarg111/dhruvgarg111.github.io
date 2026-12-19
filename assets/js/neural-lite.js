@@ -161,9 +161,58 @@
   /* Alpha-bucketed link batching — see the link pass in tick(). */
   var LINK_LENGTH_SQ = 110 * 110;
   var LINK_BUCKETS = 8;
+  var MIN_LINK_ALPHA = 0.002;
+  var MAX_LINK_ALPHA = 0.14 * ((LINK_BUCKETS - 0.5) / LINK_BUCKETS);
   var linkSegs = [];
   var linkLens = new Int32Array(LINK_BUCKETS);
   for (var lb = 0; lb < LINK_BUCKETS; lb++) { linkSegs.push([]); }
+
+  function drawLinks() {
+    /* Link pass. The pair scan is inherently O(n²) (64 points → 2016 pairs at
+       tier high), but the *drawing* used to be too: a fresh rgba() string plus
+       its own beginPath/stroke per pair, up to ~60k string builds/sec — on the
+       weakest devices in the fleet, which are exactly the ones routed here.
+       Segments are binned into LINK_BUCKETS alpha levels and each bucket is
+       stroked as one path, so the per-frame cost is 8 strings and 8 strokes
+       regardless of point count. At a 0.14 alpha ceiling the quantisation is
+       not perceivable. The bucket arrays are reused across frames — the length
+       counters reset, the backing storage does not reallocate. */
+    var red = Math.round(accent[0]);
+    var green = Math.round(accent[1]);
+    var blue = Math.round(accent[2]);
+    ctx.lineWidth = 1;
+    for (var b = 0; b < LINK_BUCKETS; b++) { linkLens[b] = 0; }
+    for (var i = 0; i < points.length; i++) {
+      var pi = points[i];
+      for (var j = i + 1; j < points.length; j++) {
+        var pj = points[j];
+        var dx = pi.dx - pj.dx;
+        var dy = pi.dy - pj.dy;
+        var distanceSquared = dx * dx + dy * dy;
+        if (distanceSquared > LINK_LENGTH_SQ) continue;
+        var strength = 1 - distanceSquared / LINK_LENGTH_SQ;
+        var bucket = strength >= 1 ? LINK_BUCKETS - 1 : (strength * LINK_BUCKETS) | 0;
+        var seg = linkSegs[bucket];
+        var at = linkLens[bucket];
+        seg[at] = pi.dx; seg[at + 1] = pi.dy; seg[at + 2] = pj.dx; seg[at + 3] = pj.dy;
+        linkLens[bucket] = at + 4;
+      }
+    }
+    for (b = 0; b < LINK_BUCKETS; b++) {
+      var used = linkLens[b];
+      if (!used) continue;
+      var alpha = 0.14 * ((b + 0.5) / LINK_BUCKETS) * morphT;
+      if (alpha < MIN_LINK_ALPHA) continue;
+      ctx.strokeStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      var sa = linkSegs[b];
+      for (var s = 0; s < used; s += 4) {
+        ctx.moveTo(sa[s], sa[s + 1]);
+        ctx.lineTo(sa[s + 2], sa[s + 3]);
+      }
+      ctx.stroke();
+    }
+  }
 
   function tick(time) {
     if (!running) return;
@@ -202,50 +251,8 @@
       point.dy = morphT >= 1 ? point.y : lerp(point.ly, point.y, morphT);
     }
 
-    /* Link pass. The pair scan is inherently O(n²) (64 points → 2016 pairs at
-       tier high), but the *drawing* used to be too: a fresh rgba() string plus
-       its own beginPath/stroke per pair, up to ~60k string builds/sec — on the
-       weakest devices in the fleet, which are exactly the ones routed here.
-       Segments are binned into LINK_BUCKETS alpha levels and each bucket is
-       stroked as one path, so the per-frame cost is 8 strings and 8 strokes
-       regardless of point count. At a 0.14 alpha ceiling the quantisation is
-       not perceivable. The bucket arrays are reused across frames — the length
-       counters reset, the backing storage does not reallocate. */
-    var red = Math.round(accent[0]);
-    var green = Math.round(accent[1]);
-    var blue = Math.round(accent[2]);
-    ctx.lineWidth = 1;
-    for (var b = 0; b < LINK_BUCKETS; b++) { linkLens[b] = 0; }
-    for (i = 0; i < points.length; i++) {
-      var pi = points[i];
-      for (var j = i + 1; j < points.length; j++) {
-        var pj = points[j];
-        var dx = pi.dx - pj.dx;
-        var dy = pi.dy - pj.dy;
-        var distanceSquared = dx * dx + dy * dy;
-        if (distanceSquared > LINK_LENGTH_SQ) continue;
-        var strength = 1 - distanceSquared / LINK_LENGTH_SQ;
-        var bucket = strength >= 1 ? LINK_BUCKETS - 1 : (strength * LINK_BUCKETS) | 0;
-        var seg = linkSegs[bucket];
-        var at = linkLens[bucket];
-        seg[at] = pi.dx; seg[at + 1] = pi.dy; seg[at + 2] = pj.dx; seg[at + 3] = pj.dy;
-        linkLens[bucket] = at + 4;
-      }
-    }
-    for (b = 0; b < LINK_BUCKETS; b++) {
-      var used = linkLens[b];
-      if (!used) continue;
-      var alpha = 0.14 * ((b + 0.5) / LINK_BUCKETS) * morphT;
-      if (alpha < 0.002) continue;
-      ctx.strokeStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha.toFixed(3) + ')';
-      ctx.beginPath();
-      var sa = linkSegs[b];
-      for (var s = 0; s < used; s += 4) {
-        ctx.moveTo(sa[s], sa[s + 1]);
-        ctx.lineTo(sa[s + 2], sa[s + 3]);
-      }
-      ctx.stroke();
-    }
+    // During the opening morph, even the brightest bucket can be invisible.
+    if (MAX_LINK_ALPHA * morphT >= MIN_LINK_ALPHA) drawLinks();
 
     var pointRed = Math.round(lerp(LIGHT_POINT[0], DARK_POINT[0], darkness));
     var pointGreen = Math.round(lerp(LIGHT_POINT[1], DARK_POINT[1], darkness));
@@ -285,12 +292,14 @@
   }
   document.addEventListener('visibilitychange', onVisibilityChange);
 
-  window.addEventListener('pagehide', function () {
+  window.addEventListener('pagehide', function (event) {
+    // A cached page resumes via visibilitychange; keep its listeners alive.
+    if (event.persisted) return;
     stop();
     window.removeEventListener('resize', onResize);
     window.removeEventListener('devicetierchange', onTierChange);
     document.removeEventListener('visibilitychange', onVisibilityChange);
-  }, { once: true });
+  });
 
   document.body.classList.add('has-neural-depth');
   start();
