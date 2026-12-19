@@ -243,35 +243,23 @@
     return RGBA_LUT[ci][step];
   }
 
-  /* Perf: pre-built 5-colour × 128-bucket unit CanvasGradient LUT.
-     Each gradient runs from (0,0) to (1,0) in local space; the draw loop
-     maps it onto the tail→head chord via save/translate/transform so zero
-     CanvasGradient objects are allocated per frame. The 128-bucket headAlpha
-     quantisation is within 1/127 ≈ 0.0079 — under 2/255, below what 8-bit
-     compositing can represent. See remediation report §1.3. */
+  /* Cache the original 128 alpha buckets on first use. Many colour/alpha
+     combinations are never drawn, especially in the static frame. */
   var GRAD_BUCKETS = 128;
-  var GRAD_LUT = (function () {
-    var sources = config.palette.concat([config.active]);
-    var table = new Array(sources.length);
-    for (var c = 0; c < sources.length; c++) {
-      var row = new Array(GRAD_BUCKETS);
-      for (var a = 0; a < GRAD_BUCKETS; a++) {
-        var ha = a / (GRAD_BUCKETS - 1);
-        var g = ctx.createLinearGradient(0, 0, 1, 0);
-        g.addColorStop(0, RGBA_LUT[c][0]);
-        g.addColorStop(0.25, rgbaFor(c, ha * 0.0625));
-        g.addColorStop(0.5, rgbaFor(c, ha * 0.25));
-        g.addColorStop(0.75, rgbaFor(c, ha * 0.5625));
-        g.addColorStop(1, rgbaFor(c, ha));
-        row[a] = g;
-      }
-      table[c] = row;
-    }
-    return table;
-  })();
+  var GRAD_LUT = RGBA_LUT.map(function () { return new Array(GRAD_BUCKETS); });
   function gradFor(ci, headAlpha) {
     var bucket = headAlpha <= 0 ? 0 : (headAlpha >= 1 ? GRAD_BUCKETS - 1 : (headAlpha * (GRAD_BUCKETS - 1) + 0.5) | 0);
-    return GRAD_LUT[ci][bucket];
+    var row = GRAD_LUT[ci];
+    if (row[bucket]) return row[bucket];
+    var ha = bucket / (GRAD_BUCKETS - 1);
+    var g = ctx.createLinearGradient(0, 0, 1, 0);
+    g.addColorStop(0, RGBA_LUT[ci][0]);
+    g.addColorStop(0.25, rgbaFor(ci, ha * 0.0625));
+    g.addColorStop(0.5, rgbaFor(ci, ha * 0.25));
+    g.addColorStop(0.75, rgbaFor(ci, ha * 0.5625));
+    g.addColorStop(1, rgbaFor(ci, ha));
+    row[bucket] = g;
+    return g;
   }
 
   /* ── particles ──
@@ -430,11 +418,10 @@
 
       /* Perf: one beginPath/stroke per particle instead of one per trail
          segment (was up to ~15 draw calls/particle → ~12k/frame worst case).
-         A pre-built unit gradient from GRAD_LUT reproduces the same tail→head
+         A cached unit gradient from GRAD_LUT reproduces the same tail→head
          alpha taper (t² easing) in a single stroke. The chord transform
          (save/translate/transform) maps unit space (0,0)→(1,0) onto the
-         actual tail→head vector, so zero CanvasGradient objects are allocated
-         per frame. Trail points are projected into local space via the
+         actual tail→head vector. Trail points are projected via the
          inverse chord matrix. See remediation report §1.3. */
       var cdx = hx - x0;
       var cdy = hy - y0;
@@ -864,7 +851,9 @@
     wrap.appendChild(node);
   };
 
-  window.addEventListener('pagehide', function () {
+  window.addEventListener('pagehide', function (event) {
+    // A cached page resumes via visibilitychange; keep its listeners alive.
+    if (event.persisted) return;
     stopLoop();
     window.removeEventListener('devicetierchange', handleDeviceTierChange);
     window.removeEventListener('hero:surface-lock', onSurfaceLock);
@@ -882,5 +871,5 @@
     if (ro) ro.disconnect();
     if (io) io.disconnect();
     if (surfaceLockTimer) clearTimeout(surfaceLockTimer);
-  }, { once: true });
+  });
 })();
