@@ -5,25 +5,23 @@
    the HTML shell stays network-first with a cache fallback so deploys
    propagate. Bump SW_VERSION on every deploy to force an update. */
 
-var SW_VERSION = '2026-08-16-5';
+var SW_VERSION = '2026-12-19-5';
 var CACHE_PREFIX = 'groundtruth-';
 var ASSET_CACHE = CACHE_PREFIX + 'assets-' + SW_VERSION;
 var SHELL_CACHE = CACHE_PREFIX + 'shell-' + SW_VERSION;
 
 /* Universal core: assets every visitor loads unconditionally. The conditional
    bundles (mobile-motion, neural-lite, neural-background, fluid-cursor,
-   three.slim, mo, splitting, ScrollTrigger) are gated by __bgMode /
+   three.slim, GSAP, ScrollTrigger) are gated by __bgMode /
    __canDepthDrill / touch / reduced-motion and must NOT be precached — a
    bgMode:'lite' phone would otherwise download ~400KB of WebGL bundles it will
    never execute. Entries MUST carry the same ?v= stamp the page requests:
    cache.addAll keys on the exact request URL, so an unstamped precache entry
-   would never match the stamped runtime fetch. scripts/check-sw-sync.mjs
-   enforces stamp parity at release time. */
+   would never match the stamped runtime fetch. Match these stamps when updating the site. */
 var CORE_ASSETS = [
-  './assets/css/style.min.css?v=22',
-  './assets/vendor/gsap.min.js',
-  './assets/js/hero-flow.min.js?v=11',
-  './assets/js/script.min.js?v=12',
+  './assets/css/style.min.css?v=27',
+  './assets/js/hero-flow.min.js?v=13',
+  './assets/js/script.min.js?v=17',
   './assets/fonts/aldrich.woff2',
   './assets/fonts/Switzer-Regular.woff2',
   './assets/fonts/Switzer-Medium.woff2',
@@ -44,6 +42,14 @@ self.addEventListener('install', function (event) {
     })
   );
   self.skipWaiting();
+});
+
+/* Keep first-visit offline support without fetching GSAP on reduced motion. */
+self.addEventListener('message', function (event) {
+  if (event.data !== 'cache-gsap') return;
+  event.waitUntil(caches.open(ASSET_CACHE).then(function (cache) {
+    return cache.add('./assets/vendor/gsap.min.js');
+  }).catch(function () {}));
 });
 
 self.addEventListener('activate', function (event) {
